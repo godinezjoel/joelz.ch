@@ -38,7 +38,7 @@ const Projects = () => {
         tag: {
             fontSize: '0.8rem',
             fontFamily: 'monospace',
-            color: 'var(--accent-color)',
+            color: 'var(--text-primary)',
         }
     };
 

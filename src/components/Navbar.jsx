@@ -1,66 +1,116 @@
 import React, { useState, useEffect } from 'react';
-import { Moon, Sun, Menu, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Moon, Sun, Menu, X, Home, User, Briefcase, Mail } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 
-const Navbar = ({ theme, toggleTheme }) => {
-    const [scrolled, setScrolled] = useState(false);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+const Navbar = ({ theme, toggleTheme, isSidebarOpen, setIsSidebarOpen }) => {
+    const location = useLocation();
+    const [activePath, setActivePath] = useState(location.pathname);
 
+    // Sync active path with location changes
     useEffect(() => {
-        let ticking = false;
+        setActivePath(location.pathname);
+    }, [location.pathname]);
+
+    // Also listen to window scroll to capture URL path changes made by Home.jsx
+    useEffect(() => {
         const handleScroll = () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    setScrolled(window.scrollY > 50);
-                    ticking = false;
-                });
-                ticking = true;
-            }
+            setActivePath(window.location.pathname);
         };
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    // Close menu when clicking a link
-    const closeMenu = () => setIsMenuOpen(false);
+    const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+    const closeMenu = () => {
+        if (window.innerWidth <= 768) {
+            setIsSidebarOpen(false);
+        }
+    };
+
+    const menuItems = [
+        { path: '/', label: 'HOME', icon: <Home size={18} /> },
+        { path: '/about', label: 'ABOUT', icon: <User size={18} /> },
+        { path: '/projects', label: 'PROJECTS', icon: <Briefcase size={18} /> },
+        { path: '/contact', label: 'CONTACT', icon: <Mail size={18} /> },
+    ];
+
+    const isActive = (path) => {
+        if (path === '/') {
+            return activePath === '/' || activePath === '';
+        }
+        return activePath === path;
+    };
 
     return (
-        <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
-            <div className="container nav-container">
-                <Link to="/" className="nav-logo" onClick={closeMenu}>
-                    Joelz Portfolio
-                </Link>
-
-                {/* Mobile Menu Button */}
+        <>
+            {/* Floating Menu Toggle Button (Visible when sidebar is closed) */}
+            {!isSidebarOpen && (
                 <button
-                    className="mobile-menu-btn"
-                    onClick={() => setIsMenuOpen(!isMenuOpen)}
-                    aria-label="Toggle Menu"
+                    className="menu-trigger-btn"
+                    onClick={toggleSidebar}
+                    aria-label="Open Navigation"
+                    title="Open Navigation"
                 >
-                    {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                    <Menu size={22} />
                 </button>
+            )}
 
-                <ul className={`nav-links ${isMenuOpen ? 'open' : ''}`}>
-                    <li><Link to="/about" className="nav-link" onClick={closeMenu}>About</Link></li>
-                    <li><Link to="/projects" className="nav-link" onClick={closeMenu}>Projects</Link></li>
-                    <li><Link to="/contact" className="nav-link" onClick={closeMenu}>Contact</Link></li>
+            {/* Sidebar Panel */}
+            <div className={`game-sidebar ${isSidebarOpen ? 'open' : ''}`}>
+                {/* Header with Close Button */}
+                <div className="sidebar-header">
+                    <button
+                        className="sidebar-close-btn"
+                        onClick={toggleSidebar}
+                        aria-label="Close Navigation"
+                        title="Close Navigation"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
 
-                    <li>
-                        <button
-                            onClick={() => {
-                                toggleTheme();
-                                closeMenu();
-                            }}
-                            className="theme-toggle-btn"
-                            aria-label="Toggle Light/Dark Mode"
-                            title="Toggle Light/Dark Mode"
-                        >
-                            {theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
-                        </button>
-                    </li>
+                {/* Navigation Links */}
+                <ul className="sidebar-links">
+                    {menuItems.map((item) => {
+                        const active = isActive(item.path);
+                        return (
+                            <li key={item.path}>
+                                <Link
+                                    to={item.path}
+                                    className={`sidebar-link ${active ? 'active' : ''}`}
+                                    onClick={closeMenu}
+                                >
+                                    <span className="sidebar-indicator">►</span>
+                                    <span className="sidebar-link-icon">{item.icon}</span>
+                                    <span className="sidebar-link-text">{item.label}</span>
+                                </Link>
+                            </li>
+                        );
+                    })}
                 </ul>
+
+                {/* Bottom Control Bar */}
+                <div className="sidebar-footer">
+                    <button
+                        onClick={toggleTheme}
+                        className="pixel-btn theme-btn"
+                        aria-label="Toggle Light/Dark Mode"
+                        title="Toggle Light/Dark Mode"
+                        style={{ width: '100%' }}
+                    >
+                        <span className="pixel-btn-icon">
+                            {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
+                        </span>
+                        <span className="pixel-btn-text">
+                            {theme === 'dark' ? 'DARK' : 'LIGHT'}
+                        </span>
+                    </button>
+                </div>
             </div>
-        </nav>
+            
+            {/* Dark overlay for mobile when sidebar is open */}
+            {isSidebarOpen && <div className="sidebar-overlay" onClick={toggleSidebar}></div>}
+        </>
     );
 };
 

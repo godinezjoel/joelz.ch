@@ -58,10 +58,14 @@ const NotFound = () => {
 
                 <Link
                     to="/"
-                    className="btn-primary"
+                    className="pixel-btn"
+                    style={{ minWidth: '200px' }}
                 >
-                    <Home size={18} />
-                    Go Home
+                    <span className="pixel-btn-icon">
+                        <Home size={18} style={{ strokeWidth: 3 }} />
+                    </span>
+                    <span className="pixel-btn-text">Go Home</span>
+                    <span className="pixel-btn-badge">ESC</span>
                 </Link>
             </div>
         </section>

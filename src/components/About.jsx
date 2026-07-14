@@ -235,7 +235,7 @@ const About = () => {
                             </p>
                             <p style={styles.introText}>
                                 When I'm not coding, you'll find me at the gym, hanging out with friends, gaming, or traveling.
-                                I'm also passionate about streetwear fashion and anime. I believe AI is the future and I'm excited to be part of it.
+                                I'm also passionate about streetwear fashion and anime.
                             </p>
 
                             <div className="profile-interests">

@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 import Hero from './Hero';
 import About from './About';
 import Projects from './Projects';
-import Contact from './Contact';
 import useScrollReveal from '../hooks/useScrollReveal';
 
 const Home = () => {
@@ -14,7 +13,7 @@ const Home = () => {
     // Scroll to section based on URL path
     useEffect(() => {
         const path = location.pathname.substring(1);
-        if (['about', 'projects', 'contact'].includes(path)) {
+        if (['about', 'projects'].includes(path)) {
             const el = document.getElementById(path);
             if (el) {
                 isScrolling.current = true;
@@ -36,7 +35,7 @@ const Home = () => {
         const handleScroll = () => {
             if (isScrolling.current) return;
 
-            const sections = ['contact', 'projects', 'about', 'home'];
+            const sections = ['projects', 'about', 'home'];
             const scrollPosition = window.scrollY + window.innerHeight / 2;
 
             for (const section of sections) {
@@ -61,7 +60,6 @@ const Home = () => {
             <Hero />
             <About />
             <Projects />
-            <Contact />
         </div>
     );
 };

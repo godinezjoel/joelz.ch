@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, Briefcase } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Hero = () => {
@@ -86,8 +86,12 @@ const Hero = () => {
                 </p>
 
                 <div className="fade-in-up delay-200">
-                    <Link to="/projects" className="btn-primary">
-                        View My Work
+                    <Link to="/projects" className="pixel-btn" style={{ minWidth: '240px' }}>
+                        <span className="pixel-btn-icon">
+                            <Briefcase size={18} style={{ strokeWidth: 3 }} />
+                        </span>
+                        <span className="pixel-btn-text">View My Work</span>
+                        <span className="pixel-btn-badge">GO</span>
                     </Link>
                 </div>
             </div>

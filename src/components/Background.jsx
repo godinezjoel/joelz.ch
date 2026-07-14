@@ -92,7 +92,7 @@ const Background = ({ theme }) => {
                         y: Math.floor(Math.random() * canvas.height * 0.6),
                         size: Math.random() > 0.8 ? 2 : 1,
                         opacity: Math.random(),
-                        twinkleSpeed: Math.random() * 0.03 + 0.005,
+                        twinkleSpeed: Math.random() * 0.01 + 0.002,
                     });
                 }
             }

@@ -30,17 +30,6 @@ const Terms = () => {
         contentBlock: {
             marginBottom: '2rem'
         },
-        disclaimer: {
-            marginTop: '3rem',
-            padding: '1.5rem',
-            background: 'rgba(56, 189, 248, 0.1)',
-            borderRadius: '12px',
-            border: '1px solid var(--accent-color)',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '1rem',
-            color: 'var(--text-primary)'
-        }
     };
 
     return (
@@ -95,16 +84,6 @@ const Terms = () => {
                                     <TiktokIcon size={24} />
                                 </a>
                             </div>
-                        </div>
-                    </div>
-
-                    <div style={styles.disclaimer}>
-                        <Info size={24} style={{ minWidth: '24px' }} />
-                        <div>
-                            <strong>Disclaimer:</strong>
-                            <p style={{ margin: '0.5rem 0 0' }}>
-                                This application was architected and built with the assistance of <strong>Antigravity</strong>, an advanced AI coding agent.
-                            </p>
                         </div>
                     </div>
                 </div>

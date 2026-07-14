@@ -1,7 +1,14 @@
-import React, { useState } from 'react';
-import { Send, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Send, CheckCircle2, RotateCcw } from 'lucide-react';
+import useScrollReveal from '../hooks/useScrollReveal';
 
 const Contact = () => {
+    useScrollReveal();
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -160,10 +167,14 @@ const Contact = () => {
                             </div>
                             <button
                                 onClick={() => setIsSubmitted(false)}
-                                className="btn-primary"
-                                style={{ marginTop: '1.5rem', fontSize: '1rem', padding: '0.5rem 1.5rem', justifySelf: 'center' }}
+                                className="pixel-btn"
+                                style={{ marginTop: '1.5rem', justifySelf: 'center' }}
                             >
-                                Send Another
+                                <span className="pixel-btn-icon">
+                                    <RotateCcw size={18} style={{ strokeWidth: 3 }} />
+                                </span>
+                                <span className="pixel-btn-text">Send Another</span>
+                                <span className="pixel-btn-badge">OK</span>
                             </button>
                         </div>
                     ) : (
@@ -229,17 +240,17 @@ const Contact = () => {
 
                             <button
                                 type="submit"
-                                className="btn-submit"
+                                className="pixel-btn"
                                 disabled={!isFormValid || isSubmitting}
+                                style={{ width: '100%' }}
                             >
-                                {isSubmitting ? (
-                                    <>Sending...</>
-                                ) : (
-                                    <>
-                                        <Send size={20} />
-                                        <span>Send Message</span>
-                                    </>
-                                )}
+                                <span className="pixel-btn-icon">
+                                    <Send size={18} style={{ strokeWidth: 3 }} />
+                                </span>
+                                <span className="pixel-btn-text">
+                                    {isSubmitting ? 'Sending...' : 'Send Message'}
+                                </span>
+                                <span className="pixel-btn-badge">MSG</span>
                             </button>
                             <p style={{ fontSize: '0.85rem', marginTop: '1rem', opacity: 0.7, textAlign: 'center', marginBottom: 0 }}>
                                 Alternatively, you can email me directly at <a href="mailto:godinezjoel@icloud.com" style={{ textDecoration: 'underline', color: 'var(--accent-color)' }}>godinezjoel@icloud.com</a>.
