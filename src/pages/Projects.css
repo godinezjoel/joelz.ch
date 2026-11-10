@@ -1,0 +1,15 @@
+.projects {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #0d0d1a;
+  text-align: center;
+  overflow: hidden;
+}
+
+.projects-content {
+  padding: 6rem 2rem 2rem;
+}

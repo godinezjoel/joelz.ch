@@ -1,0 +1,25 @@
+@font-face {
+  font-family: 'Krait Solid';
+  src: url('/fonts/KraitSolid.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-arial: Arial, system-ui, -apple-system, sans-serif;
+  --font-abhaya: 'Abhaya Libre', serif;
+  --font-krait: 'Krait Solid', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-arial);
+  color: #1a1a1a;
+  background-color: #ffffff;
+}
