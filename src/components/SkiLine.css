@@ -1,0 +1,59 @@
+/* SkiLine — orange ski trace over all of <main> */
+
+.skiline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.skiline__svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+.skiline__trace,
+.skiline__pair {
+  fill: none;
+  stroke: var(--orange);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skiline__trace { stroke-width: 2.5; }
+.skiline__pair { stroke-width: 1.25; opacity: 0.35; }
+
+/* Tip marker */
+.skiline__tip { opacity: 0; transition: opacity 0.3s var(--ease-out); }
+.skiline__tip-dot { fill: var(--orange); }
+.skiline__tip-ring { fill: none; stroke: var(--orange); stroke-width: 1; opacity: 0.4; }
+
+/* Turn labels: tiny technical coordinates, revealed as the tip passes */
+.skiline__label {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.skiline__label.is-on { opacity: 1; }
+
+.skiline__label text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  fill: var(--ink-soft);
+}
+
+.skiline__cross {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+@media (max-width: 640px) {
+  .skiline__trace { stroke-width: 2; }
+  .skiline__pair { stroke-width: 1; }
+  .skiline__labels { display: none; }
+}

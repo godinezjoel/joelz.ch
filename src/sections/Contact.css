@@ -1,0 +1,155 @@
+/* (04) CONTACT — the night run, the only dark section */
+.contact {
+  position: relative;
+  z-index: 2; /* sits above the ski line */
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nav-h) + 2rem) var(--gutter) 1.5rem;
+  background: var(--ink);
+  color: var(--snow);
+  overflow: hidden;
+}
+
+.contact :focus-visible { outline-color: var(--orange); }
+
+.contact__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgb(244 243 239 / 0.2);
+}
+.contact__muted { opacity: 0.6; }
+
+/* Huge wide CTA — the loud ending */
+.contact__title {
+  margin: auto 0 0;
+  padding-top: clamp(3rem, 8vw, 6rem);
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: clamp(2.6rem, 11vw, 12rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.contact__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em; /* room for descenders inside mask */
+}
+.contact__line-inner { display: block; }
+.contact__title em {
+  font-style: normal;
+  color: var(--orange); /* large type: contrast OK on ink */
+}
+
+.contact__body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2rem;
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.contact__mail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+}
+.contact__email {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 600;
+  font-size: clamp(1.4rem, 4vw, 3.25rem);
+  letter-spacing: -0.02em;
+  background: linear-gradient(var(--orange), var(--orange)) left bottom / 0 2px no-repeat;
+  transition: background-size 0.6s var(--ease-out), color 0.3s;
+  overflow-wrap: anywhere;
+}
+.contact__email:hover,
+.contact__email:focus-visible {
+  background-size: 100% 2px;
+  color: var(--orange);
+}
+
+.contact__copy {
+  padding: 0.55rem 1rem;
+  border: 1px solid rgb(244 243 239 / 0.4);
+  border-radius: 999px;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.contact__copy:hover {
+  background: var(--snow);
+  color: var(--ink);
+  border-color: var(--snow);
+}
+
+.contact__meta {
+  display: grid;
+  justify-items: end;
+  gap: 1rem;
+}
+.contact__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.contact__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 0 var(--orange);
+  animation: contact-pulse 2.4s var(--ease-out) infinite;
+}
+@keyframes contact-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(255 90 31 / 0.6); }
+  100% { box-shadow: 0 0 0 10px rgb(255 90 31 / 0); }
+}
+
+.contact__socials {
+  list-style: none;
+  display: flex;
+  gap: 1.25rem;
+}
+.contact__socials a {
+  opacity: 0.75;
+  transition: opacity 0.3s, color 0.3s;
+}
+.contact__socials a:hover,
+.contact__socials a:focus-visible {
+  opacity: 1;
+  color: var(--orange);
+}
+
+/* End of the ski line, drawn across the valley */
+.contact__finish {
+  display: block;
+  height: 3px;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  background: var(--orange);
+  transform-origin: left center;
+}
+
+.contact__foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.25rem;
+  color: rgb(244 243 239 / 0.7);
+}
+.contact__top {
+  color: var(--snow);
+  transition: color 0.3s;
+}
+.contact__top:hover { color: var(--orange); }
+
+@media (max-width: 760px) {
+  .contact__body { grid-template-columns: 1fr; }
+  .contact__meta { justify-items: start; }
+  .contact__foot { flex-direction: column; }
+}
