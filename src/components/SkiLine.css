@@ -27,10 +27,55 @@
 .skiline__trace { stroke-width: 2.5; }
 .skiline__pair { stroke-width: 1.25; opacity: 0.35; }
 
-/* Tip marker */
-.skiline__tip { opacity: 0; transition: opacity 0.3s var(--ease-out); }
-.skiline__tip-dot { fill: var(--orange); }
-.skiline__tip-ring { fill: none; stroke: var(--orange); stroke-width: 1; opacity: 0.4; }
+/* Tip marker with pointer interaction */
+.skiline__tip {
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.skiline__tip-dot {
+  fill: var(--orange);
+  transition: transform 0.25s var(--ease-out);
+  transform-origin: center;
+}
+
+.skiline__tip-ring {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1;
+  opacity: 0.45;
+  transform-origin: center;
+  transition: transform 0.25s var(--ease-out), opacity 0.25s, stroke-width 0.25s;
+}
+
+.skiline__tip:hover .skiline__tip-ring {
+  transform: scale(1.35);
+  opacity: 0.85;
+  stroke-width: 1.5;
+}
+
+.skiline__tip:hover .skiline__tip-dot {
+  transform: scale(1.15);
+}
+
+.skiline__tip-badge {
+  opacity: 0;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  fill: var(--ink);
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  transform: translateY(2px);
+}
+
+.skiline__tip:hover .skiline__tip-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* Turn labels: tiny technical coordinates, revealed as the tip passes */
 .skiline__label {
@@ -56,4 +101,5 @@
   .skiline__trace { stroke-width: 2; }
   .skiline__pair { stroke-width: 1; }
   .skiline__labels { display: none; }
+  .skiline__tip-badge { display: none; }
 }

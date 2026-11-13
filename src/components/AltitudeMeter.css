@@ -22,8 +22,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.15rem;
-  font-size: 0.7rem;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
   line-height: 1;
 }
 
@@ -35,14 +35,52 @@
 
 .altitude-hud__section {
   color: var(--orange);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
 }
 
+.altitude-hud__reroll {
+  pointer-events: auto;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.5rem;
+  margin-top: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: inherit;
+  opacity: 0.6;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    opacity 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+}
+
+.altitude-hud__reroll:hover,
+.altitude-hud__reroll:focus-visible {
+  opacity: 1;
+  color: var(--orange);
+  border-color: var(--orange);
+  transform: translateY(-1px);
+}
+
+.altitude-hud--dark .altitude-hud__reroll {
+  border-color: rgba(244, 243, 239, 0.4);
+}
+
+.altitude-hud--dark .altitude-hud__reroll:hover,
+.altitude-hud--dark .altitude-hud__reroll:focus-visible {
+  border-color: var(--orange);
+}
+
 .altitude-hud__track {
+  --track-h: 90px;
   position: relative;
   width: 2px;
-  height: 90px;
+  height: var(--track-h);
   background: var(--snow-2);
   border-radius: 1px;
   overflow: visible;
@@ -58,7 +96,8 @@
   height: 100%;
   background: var(--ink);
   transform-origin: top;
-  transition: transform 0.08s linear, background 0.3s ease;
+  transform: scaleY(var(--progress, 0));
+  transition: background 0.3s ease;
 }
 
 .altitude-hud--dark .altitude-hud__bar {
@@ -68,18 +107,18 @@
 .altitude-hud__marker {
   position: absolute;
   left: 50%;
+  top: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--orange);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, calc(var(--progress, 0) * var(--track-h) - 50%));
   box-shadow: 0 0 6px rgba(255, 90, 31, 0.5);
-  transition: top 0.08s linear;
 }
 
 .altitude-hud__coords {
-  font-size: 0.58rem;
-  opacity: 0.5;
+  font-size: 0.7rem;
+  opacity: 0.6;
   letter-spacing: 0.08em;
   writing-mode: vertical-rl;
   text-orientation: mixed;

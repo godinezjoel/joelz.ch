@@ -3,15 +3,15 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/smoothScroll.j
 import './SkiLine.css'
 
 /*
-  SkiLine — the "roter Faden".
-  One procedural ski trace (carving S-turns) drawn into the snow over all of <main>.
-  The drawn length follows the scroll so the tip sits near the viewport's vertical center.
+  SkiLine — the "roter Faden" of joelz.ch.
+  An organic, playful freeride ski trace drawn into the snow over all of <main>.
+  Features authentic skiing choreography: sweeping high-G carves, snappy double wiggles,
+  speed slashes across the face, and telemetry turn stamps.
 */
 
-const SEED = 2847
 const PAIR_OFFSET = 7 // px between the two skis
 
-// Small deterministic PRNG so the line keeps its shape across resizes.
+// Deterministic PRNG so any given run stays identical during resize
 function mulberry32(seed) {
   let a = seed >>> 0
   return () => {
@@ -33,52 +33,141 @@ const bezD = (a, b, c, d, t) => {
 
 const f = (n) => n.toFixed(1)
 
-/** Builds path data, a length/y lookup table and turn labels from the layout size. */
-function buildLine({ w, vh, endY, contactTop }) {
-  const rand = mulberry32(SEED)
+/** Builds playful, organic freeride path data, length lookup tables, and telemetry turn labels. */
+function buildLine({ w, vh, endY, heroBottom, contactTop, obstacles = [], seed = 4921 }) {
+  const rand = mulberry32(seed)
   const mobile = w < 640
-  const amp = w * (mobile ? 0.27 : 0.34)
   const cx = w * 0.5
+  const pad = w * (mobile ? 0.04 : 0.03)
 
-  // Turn spacing ~80–110vh, normalised so the last apex lands exactly on endY.
-  const n = Math.max(2, Math.round(endY / (vh * 0.95)))
-  const weights = Array.from({ length: n }, () => 0.8 + rand() * 0.4)
-  const sum = weights.reduce((s, v) => s + v, 0)
+  // 1. Generate diverse freeride waypoints (Alpine choreography)
+  const waypoints = []
 
-  const apex = [{ x: w * 0.2, y: 0 }]
-  let y = 0
-  for (let i = 0; i < n; i++) {
-    y += (weights[i] / sum) * endY
-    const side = i % 2 === 0 ? 1 : -1
-    apex.push({ x: cx + side * amp * (0.86 + rand() * 0.24), y, side })
+  // Point 0: High drop from top right
+  const startX = w * (mobile ? 0.80 : 0.84)
+  waypoints.push({ x: startX, y: 0, tag: 'START', side: 1 })
+
+  // Points 1 & 2: Dramatic Hero carve across the big title typography
+  const heroMidY = Math.max(vh * 0.36, (heroBottom || vh) * 0.42)
+  const heroExitY = Math.max(vh * 0.72, (heroBottom || vh) * 0.84)
+  waypoints.push({
+    x: w * (mobile ? 0.16 : 0.11 + rand() * 0.06),
+    y: heroMidY,
+    tag: 'HERO',
+    side: -1,
+  })
+  waypoints.push({
+    x: w * (mobile ? 0.74 : 0.70 + rand() * 0.12),
+    y: heroExitY,
+    tag: 'HERO',
+    side: 1,
+  })
+
+  let curY = heroExitY
+  let lastSide = 1
+  const finishY = Math.min(endY, contactTop ? contactTop + 140 : endY)
+
+  // 3. Playful descent down the mountain with varied skiing maneuvers
+  while (curY < finishY - vh * 0.55) {
+    const remain = finishY - curY
+    const move = Math.floor(rand() * 4)
+
+    if (move === 0 && remain > vh * 1.0) {
+      // QUICK DOUBLE WIGGLE (rhythmic powder snaps / moguls)
+      const dy1 = vh * (0.28 + rand() * 0.15)
+      const dy2 = vh * (0.28 + rand() * 0.15)
+      const targetSide = -lastSide
+      curY += dy1
+      waypoints.push({
+        x: cx + targetSide * w * (mobile ? 0.20 : 0.22 + rand() * 0.08),
+        y: curY,
+        tag: 'WIGGLE',
+        side: targetSide,
+      })
+      curY += dy2
+      waypoints.push({
+        x: cx - targetSide * w * (mobile ? 0.18 : 0.20 + rand() * 0.08),
+        y: curY,
+        tag: 'WIGGLE',
+        side: -targetSide,
+      })
+      lastSide = -targetSide
+    } else if (move === 1) {
+      // DEEP HIGH-G CARVE (wide to the margin)
+      const targetSide = -lastSide
+      const dy = vh * (0.65 + rand() * 0.38)
+      curY += dy
+      const targetX = targetSide === 1
+        ? w * (mobile ? 0.86 : 0.89 + rand() * 0.05)
+        : w * (mobile ? 0.14 : 0.07 + rand() * 0.05)
+      waypoints.push({ x: targetX, y: curY, tag: 'CARVE', side: targetSide })
+      lastSide = targetSide
+    } else if (move === 2) {
+      // DIAGONAL SLASH (high speed traverse cutting across the slope)
+      const targetSide = -lastSide
+      const dy = vh * (0.48 + rand() * 0.30)
+      curY += dy
+      const targetX = targetSide === 1
+        ? w * (mobile ? 0.78 : 0.80 + rand() * 0.10)
+        : w * (mobile ? 0.22 : 0.13 + rand() * 0.10)
+      waypoints.push({ x: targetX, y: curY, tag: 'SLASH', side: targetSide })
+      lastSide = targetSide
+    } else {
+      // PLAYFUL ASYMMETRIC DRIFT / BANK
+      const targetSide = -lastSide
+      const dy = vh * (0.52 + rand() * 0.32)
+      curY += dy
+      const targetX = cx + targetSide * w * (mobile ? 0.24 : 0.27 + rand() * 0.12)
+      waypoints.push({ x: targetX, y: curY, tag: 'DRIFT', side: targetSide })
+      lastSide = targetSide
+    }
   }
 
-  let d = `M${f(apex[0].x)} ${f(apex[0].y)}`
-  const xs = [apex[0].x]
-  const ys = [apex[0].y]
+  // 4. Smooth arrival into the valley (centering near 0.48-0.52 w)
+  waypoints.push({
+    x: w * (0.48 + (rand() - 0.5) * 0.08),
+    y: endY,
+    tag: 'VALLEY',
+    side: 0,
+  })
+
+  // 5. Catmull-Rom spline with guaranteed monotonic y progression
+  const tau = 0.22
+  let d = `M${f(waypoints[0].x)} ${f(waypoints[0].y)}`
+  const xs = [waypoints[0].x]
+  const ys = [waypoints[0].y]
   const lens = [0]
   const pair = []
   let len = 0
-  const apexLen = [0]
+  const waypointLens = [0]
 
-  for (let i = 0; i < n; i++) {
-    const p0 = apex[i]
-    const p3 = apex[i + 1]
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const p0 = waypoints[i]
+    const p3 = waypoints[i + 1]
+    const prev = i > 0 ? waypoints[i - 1] : { x: p0.x, y: p0.y - (p3.y - p0.y) }
+    const next = i < waypoints.length - 2 ? waypoints[i + 2] : { x: p3.x, y: p3.y + (p3.y - p0.y) }
+
+    const t0x = (p3.x - prev.x) * tau
+    const t0y = (p3.y - prev.y) * tau
+    const t1x = (next.x - p0.x) * tau
+    const t1y = (next.y - p0.y) * tau
+
     const dy = p3.y - p0.y
-    // Vertical tangents at the apexes = smooth carve; slightly uneven handles = organic.
-    const c1 = { x: p0.x, y: p0.y + dy * (0.46 + rand() * 0.14) }
-    const c2 = { x: p3.x, y: p3.y - dy * (0.46 + rand() * 0.14) }
-    d += ` C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p3.x)} ${f(p3.y)}`
+    const c1x = Math.max(pad, Math.min(w - pad, p0.x + t0x))
+    const c1y = Math.max(p0.y + 0.08 * dy, Math.min(p0.y + 0.65 * dy, p0.y + t0y))
+    const c2x = Math.max(pad, Math.min(w - pad, p3.x - t1x))
+    const c2y = Math.max(c1y + 0.04 * dy, Math.min(p3.y - 0.08 * dy, p3.y - t1y))
+
+    d += ` C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(p3.x)} ${f(p3.y)}`
 
     const steps = Math.max(32, Math.ceil(dy / 10))
     for (let s = i === 0 ? 0 : 1; s <= steps; s++) {
       const t = s / steps
-      const px = bez(p0.x, c1.x, c2.x, p3.x, t)
-      const py = bez(p0.y, c1.y, c2.y, p3.y, t)
-      const tx = bezD(p0.x, c1.x, c2.x, p3.x, t)
-      const ty = bezD(p0.y, c1.y, c2.y, p3.y, t)
+      const px = bez(p0.x, c1x, c2x, p3.x, t)
+      const py = bez(p0.y, c1y, c2y, p3.y, t)
+      const tx = bezD(p0.x, c1x, c2x, p3.x, t)
+      const ty = bezD(p0.y, c1y, c2y, p3.y, t)
       const tl = Math.hypot(tx, ty) || 1
-      // Parallel ski: offset along the normal.
       pair.push([px + (ty / tl) * PAIR_OFFSET, py - (tx / tl) * PAIR_OFFSET])
       if (s > 0) {
         len += Math.hypot(px - xs[xs.length - 1], py - ys[ys.length - 1])
@@ -87,23 +176,33 @@ function buildLine({ w, vh, endY, contactTop }) {
         lens.push(len)
       }
     }
-    apexLen.push(len)
+    waypointLens.push(len)
   }
 
   const d2 = 'M' + pair.map(([x, y2]) => `${f(x)} ${f(y2)}`).join(' L')
 
-  // Tiny coordinate labels at the turns (skip start, finish and anything over the dark contact).
+  // 6. Turn labels at the apexes (with maneuver tag: T—01 // WIGGLE, T—02 // CARVE)
   const labels = []
-  for (let i = 1; i < apex.length - 1; i++) {
-    const a = apex[i]
-    if (a.y > contactTop - 80) continue
+  for (let i = 1; i < waypoints.length - 1; i++) {
+    const a = waypoints[i]
+    if (a.tag === 'START' || a.tag === 'VALLEY') continue
+    const dir = a.side === 1 ? -1 : 1
+    const lx0 = dir === 1 ? a.x - 10 : a.x - 190
+    const lx1 = dir === 1 ? a.x + 190 : a.x + 10
+    const ly0 = a.y - 18
+    const ly1 = a.y + 18
+    const hitsObstacle = obstacles.some(
+      (o) => lx0 < o.right && lx1 > o.left && ly0 < o.bottom && ly1 > o.top
+    )
+    if (a.y < heroBottom + 40 || a.y > contactTop - 80 || hitsObstacle) continue
     labels.push({
       x: a.x,
       y: a.y,
       side: a.side,
-      len: apexLen[i],
-      index: String(i).padStart(2, '0'),
-      coords: `${(46.0207 - i * 0.0041).toFixed(4)}° N  ${(7.7491 + (rand() - 0.5) * 0.02).toFixed(4)}° E`,
+      len: waypointLens[i],
+      index: String(labels.length + 1).padStart(2, '0'),
+      tag: a.tag,
+      coords: `${(46.6606 - i * 0.0037).toFixed(4)}° N  ${(8.0536 + (rand() - 0.5) * 0.024).toFixed(4)}° E`,
     })
   }
 
@@ -138,6 +237,30 @@ export default function SkiLine() {
   const tipRef = useRef(null)
   const labelRefs = useRef([])
   const [dims, setDims] = useState(null)
+  const [seed, setSeed] = useState(4921)
+  const [runIndex, setRunIndex] = useState(1)
+
+  // Listen to reroll requests from anywhere in the app (e.g. AltitudeMeter button)
+  useEffect(() => {
+    const onReroll = (e) => {
+      const nextSeed = e.detail?.seed ?? Math.floor(Math.random() * 900000 + 10000)
+      setSeed(nextSeed)
+      setRunIndex((r) => r + 1)
+    }
+    window.addEventListener('skiline:reroll', onReroll)
+    return () => window.removeEventListener('skiline:reroll', onReroll)
+  }, [])
+
+  const reroll = (e) => {
+    e?.stopPropagation()
+    const nextSeed = Math.floor(Math.random() * 900000 + 10000)
+    const nextRun = runIndex + 1
+    setSeed(nextSeed)
+    setRunIndex(nextRun)
+    window.dispatchEvent(
+      new CustomEvent('skiline:run-changed', { detail: { run: nextRun } })
+    )
+  }
 
   // Measure <main>; sections change height while loading, so observe it.
   useEffect(() => {
@@ -151,32 +274,62 @@ export default function SkiLine() {
     const measure = () => {
       const w = Math.round(main.clientWidth)
       const h = Math.round(main.offsetHeight)
-      // Only take a new vh when width changes (ignore mobile URL-bar jitter).
       if (w !== lastW) {
         vh = window.innerHeight
         lastW = w
       }
+      let heroBottom = 0
       let contactTop = Infinity
       let endY = h - vh * 0.25
+      const mr = main.getBoundingClientRect()
+      const hero = main.querySelector('#top')
+      if (hero) {
+        heroBottom = Math.round(hero.getBoundingClientRect().bottom - mr.top)
+      }
       const contact = main.querySelector('#contact')
       if (contact) {
-        const mr = main.getBoundingClientRect()
         const cr = contact.getBoundingClientRect()
         contactTop = Math.round(cr.top - mr.top)
         endY = contactTop + Math.min(cr.height * 0.55, vh * 0.6)
       }
+      const obstacleSelector = [
+        '.work__header',
+        '.poster__frame',
+        '.poster__body',
+        '.about__head',
+        '.about__statement',
+        '.about__figure',
+        '.about__lists',
+      ].join(',')
+      const obstacles = [...main.querySelectorAll(obstacleSelector)].map((el) => {
+        const r = el.getBoundingClientRect()
+        return {
+          left: Math.round(r.left - mr.left) - 16,
+          right: Math.round(r.right - mr.left) + 16,
+          top: Math.round(r.top - mr.top) - 64,
+          bottom: Math.round(r.bottom - mr.top) + 24,
+        }
+      })
+      const obsKey = obstacles.map((o) => `${o.left},${o.top},${o.right},${o.bottom}`).join('|')
       endY = Math.max(vh, Math.min(endY, h - 24))
       setDims((prev) =>
-        prev && prev.w === w && prev.h === h && prev.vh === vh && prev.contactTop === contactTop
+        prev &&
+        prev.w === w &&
+        prev.h === h &&
+        prev.vh === vh &&
+        prev.endY === endY &&
+        prev.heroBottom === heroBottom &&
+        prev.contactTop === contactTop &&
+        prev.obsKey === obsKey &&
+        prev.seed === seed
           ? prev
-          : { w, h, vh, endY, contactTop }
+          : { w, h, vh, endY, heroBottom, contactTop, obstacles, obsKey, seed }
       )
     }
 
     const schedule = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(measure)
-      // Content height changed -> every ScrollTrigger on the page needs new positions.
       clearTimeout(refreshTimer)
       refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200)
     }
@@ -191,7 +344,7 @@ export default function SkiLine() {
       cancelAnimationFrame(raf)
       clearTimeout(refreshTimer)
     }
-  }, [])
+  }, [seed])
 
   const geo = useMemo(() => (dims && dims.w > 0 ? buildLine(dims) : null), [dims])
 
@@ -229,7 +382,6 @@ export default function SkiLine() {
       labels.forEach((el, i) => el?.classList.toggle('is-on', state.len >= geo.labels[i].len))
     }
 
-    // Length at which the line reaches the viewport's vertical center.
     const target = () => {
       const y = window.innerHeight * 0.5 - main.getBoundingClientRect().top
       if (y <= 0) return 0
@@ -270,18 +422,18 @@ export default function SkiLine() {
 
           <g className="skiline__labels">
             {geo.labels.map((l, i) => {
-              const dir = l.side === 1 ? -1 : 1 // labels sit on the inner side of the turn
+              const dir = l.side === 1 ? -1 : 1
               const anchor = dir === 1 ? 'start' : 'end'
               return (
                 <g
-                  key={l.index}
+                  key={`${l.index}-${dims.seed}`}
                   ref={(el) => (labelRefs.current[i] = el)}
                   className="skiline__label"
                   transform={`translate(${f(l.x)} ${f(l.y)})`}
                 >
                   <path className="skiline__cross" d="M-5 0H5M0 -5V5" />
                   <text x={dir * 16} y={-4} textAnchor={anchor}>
-                    T—{l.index}
+                    T—{l.index} // {l.tag}
                   </text>
                   <text x={dir * 16} y={10} textAnchor={anchor}>
                     {l.coords}
@@ -291,9 +443,20 @@ export default function SkiLine() {
             })}
           </g>
 
-          <g ref={tipRef} className="skiline__tip">
-            <circle className="skiline__tip-ring" r="10" />
-            <circle className="skiline__tip-dot" r="3.5" />
+          <g
+            ref={tipRef}
+            className="skiline__tip"
+            onClick={reroll}
+            role="button"
+            tabIndex={0}
+            aria-label="Carve fresh freeride line"
+            title="Click to carve fresh line"
+          >
+            <circle className="skiline__tip-ring" r="11" />
+            <circle className="skiline__tip-dot" r="4" />
+            <text className="skiline__tip-badge mono" x="16" y="3.5">
+              REROLL ⟳
+            </text>
           </g>
         </svg>
       )}
