@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { gsap, ScrollTrigger } from '../lib/smoothScroll.js'
+import { gsap, ScrollTrigger, lenis } from '../lib/smoothScroll.js'
 import './AltitudeMeter.css'
 
 const SECTIONS = [
@@ -9,11 +9,14 @@ const SECTIONS = [
   { id: 'contact', label: 'BASE' },
 ]
 
+const PEAK_ALTITUDE = 3967 // Eiger summit elevation in meters (Grindelwald)
+
 export default function AltitudeMeter() {
-  const [altitude, setAltitude] = useState(2847)
+  const [altitude, setAltitude] = useState(PEAK_ALTITUDE)
   const [currentSection, setCurrentSection] = useState('PEAK')
   const [runNumber, setRunNumber] = useState(1)
   const [isOverDark, setIsOverDark] = useState(false)
+  const [isAtBottom, setIsAtBottom] = useState(false)
   const meterRef = useRef(null)
   const trackRef = useRef(null)
 
@@ -29,6 +32,11 @@ export default function AltitudeMeter() {
   const handleReroll = () => {
     const nextRun = runNumber + 1
     setRunNumber(nextRun)
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.25 })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     window.dispatchEvent(
       new CustomEvent('skiline:reroll', {
         detail: { seed: Math.floor(Math.random() * 900000 + 10000) },
@@ -39,8 +47,9 @@ export default function AltitudeMeter() {
   useEffect(() => {
     const syncProgress = (prog) => {
       trackRef.current?.style.setProperty('--progress', prog.toFixed(6))
-      const currentAlt = Math.round(2847 - prog * 2847)
+      const currentAlt = Math.round(PEAK_ALTITUDE - prog * PEAK_ALTITUDE)
       setAltitude(currentAlt)
+      setIsAtBottom(prog >= 0.88)
     }
 
     // 1. Overall scroll tracking for altitude & track bar
@@ -95,10 +104,11 @@ export default function AltitudeMeter() {
         <span className="altitude-hud__section">{currentSection}</span>
         <button
           type="button"
-          className="altitude-hud__reroll mono"
+          className={`btn btn--xs altitude-hud__reroll ${isAtBottom || isOverDark ? 'is-visible' : ''}`}
           onClick={handleReroll}
-          title="Carve fresh freeride line"
-          aria-label={`Carve fresh ski line, currently on run ${runNumber}`}
+          tabIndex={isAtBottom || isOverDark ? 0 : -1}
+          title="Back to peak & carve a fresh line"
+          aria-label={`Back to top and carve fresh ski line, currently on run ${runNumber}`}
         >
           RUN {String(runNumber).padStart(2, '0')} ⟳
         </button>

@@ -1,0 +1,13 @@
+name = "joelz-contact"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+TO_EMAIL = "godinezjoel@icloud.com"
+# Must be on a domain verified in Resend (add the DNS records Resend gives you for joelz.ch)
+FROM_EMAIL = "joelz.ch <contact@joelz.ch>"
+ALLOWED_ORIGINS = "https://joelz.ch,https://www.joelz.ch,http://localhost:5173"
+
+# Secrets (never commit these):
+#   npx wrangler secret put TURNSTILE_SECRET
+#   npx wrangler secret put RESEND_API_KEY

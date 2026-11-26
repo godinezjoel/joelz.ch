@@ -1,0 +1,330 @@
+/* ==========================================================
+   ContactDrawer — always-visible top-right button + slide-over form
+   ========================================================== */
+
+.cdrawer-trigger {
+  position: fixed;
+  top: calc((var(--nav-h) - 36px) / 2);
+  right: var(--gutter);
+  z-index: 120;
+}
+/* frosted resting state; hover comes from the shared .btn system */
+.btn.cdrawer-trigger {
+  background: rgb(255 255 255 / 0.78);
+  border-color: rgb(13 13 16 / 0.16);
+  backdrop-filter: blur(8px);
+}
+.btn.cdrawer-trigger.is-dark {
+  background: rgb(13 13 16 / 0.72);
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+.cdrawer-trigger__icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.cdrawer-trigger:hover .cdrawer-trigger__icon,
+.cdrawer-trigger:focus-visible .cdrawer-trigger__icon {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.cdrawer-trigger__flap {
+  transition: transform 0.45s var(--ease-out);
+  transform-origin: center top;
+}
+
+.cdrawer-trigger:hover .cdrawer-trigger__flap {
+  transform: scaleY(0.82);
+}
+
+/* Availability, the only place it appears on the site */
+.cdrawer-trigger__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.7rem;
+  margin-right: 0.1rem;
+  border-right: 1px solid rgb(127 127 127 / 0.35);
+  white-space: nowrap;
+}
+
+.cdrawer-trigger__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .cdrawer-trigger__status {
+    display: none;
+  }
+}
+
+/* Backdrop & Drawer ---------------------------------------- */
+.cdrawer {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cdrawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(13 13 16 / 0.36);
+  backdrop-filter: blur(7px);
+}
+
+.cdrawer__panel {
+  position: relative;
+  z-index: 1;
+  width: min(100vw, 600px);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--snow);
+  color: var(--ink);
+  border-left: 1px solid rgb(13 13 16 / 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cdrawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.65rem clamp(1.75rem, 4vw, 3rem) 0.5rem;
+}
+
+.cdrawer__status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.cdrawer__status > span:last-child {
+  transform: translateY(0.5px);
+}
+
+.cdrawer__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 0 rgb(255 90 31 / 0.55);
+  animation: cdrawer-pulse 2.2s var(--ease-out) infinite;
+}
+
+@keyframes cdrawer-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(255 90 31 / 0.55); }
+  70%, 100% { box-shadow: 0 0 0 8px rgb(255 90 31 / 0); }
+}
+
+.cdrawer__close {
+  flex-shrink: 0;
+}
+
+/* Main form body ------------------------------------------- */
+.cdrawer__main {
+  padding: 1.5rem clamp(1.75rem, 4vw, 3rem) 2.5rem;
+  display: grid;
+  gap: 2.25rem;
+}
+
+.cdrawer__intro {
+  display: grid;
+  gap: 0.85rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--snow-2);
+}
+
+.cdrawer__title {
+  font-family: var(--font-display);
+  font-stretch: 120%;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 5vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.cdrawer__sub {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 40ch;
+}
+
+.cdrawer__form {
+  display: grid;
+  gap: 1.75rem;
+}
+
+/* Minimal underline-only fields (no boxes) */
+.cdrawer__field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cdrawer__label {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.cdrawer__field input,
+.cdrawer__field textarea {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(13 13 16 / 0.22);
+  border-radius: 0;
+  padding: 0.65rem 0 0.75rem;
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--ink);
+  resize: vertical;
+  transition: border-color 0.25s ease;
+}
+
+.cdrawer__field input::placeholder,
+.cdrawer__field textarea::placeholder {
+  color: rgb(85 85 92 / 0.55);
+}
+
+.cdrawer__field input:focus,
+.cdrawer__field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.cdrawer__field.is-error input,
+.cdrawer__field.is-error textarea {
+  border-bottom-color: var(--orange);
+}
+
+.cdrawer__err {
+  font-size: 0.8rem;
+  color: var(--orange);
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.cdrawer__submit-row {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 0.5rem;
+}
+
+.cdrawer__submit {
+  justify-self: start;
+}
+
+.cdrawer__sent {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-transform: none;
+}
+
+.cdrawer__copy {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+/* Footer band ---------------------------------------------- */
+.cdrawer__foot {
+  background: var(--snow-2);
+  padding: 1.85rem clamp(1.75rem, 4vw, 3rem) 2.1rem;
+  display: grid;
+  gap: 1.25rem;
+  border-top: 1px solid rgb(13 13 16 / 0.08);
+}
+
+.cdrawer__direct {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cdrawer__foot-label {
+  font-size: 0.9rem;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+
+.cdrawer__mail {
+  justify-self: start;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 0.1rem;
+  transition: background-color 0.25s var(--ease-out);
+}
+
+.cdrawer__mail:hover,
+.cdrawer__mail:focus-visible {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.cdrawer__socials {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  font-size: 0.875rem;
+}
+
+.cdrawer__socials a {
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+
+.cdrawer__socials a:hover,
+.cdrawer__socials a:focus-visible {
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  .cdrawer__status span:last-child {
+    font-size: 0.62rem;
+  }
+}
+
+/* Spam honeypot - visually hidden */
+.cdrawer__hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cdrawer__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.turnstile {
+  min-height: 65px;
+}
+

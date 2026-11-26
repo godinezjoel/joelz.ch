@@ -1,0 +1,204 @@
+/* ==========================================================
+   ZinePortrait — Two-layer ski-gear -> Lamine-style face reveal
+   ========================================================== */
+
+@property --mr {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.zportrait,
+.about__frame.zportrait {
+  --mx: 50%;
+  --my: 45%;
+  --mr: 0px;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--cobalt);
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.zportrait:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+}
+
+/* Layer 1: Underneath poster (cobalt + Neymar yellow + face cutout + doodles) */
+.zportrait__under {
+  position: absolute;
+  inset: 0;
+  background: var(--cobalt);
+  overflow: hidden;
+}
+
+.zportrait__backdrop-word {
+  position: absolute;
+  inset: 4% -4% auto;
+  z-index: 1;
+  font-family: var(--font-accent);
+  font-stretch: normal;
+  font-weight: 400;
+  font-size: clamp(5.5rem, 13vw, 10.5rem);
+  line-height: 0.85;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--yellow);
+  text-shadow: 0 4px 24px rgb(13 13 16 / 0.45);
+  user-select: none;
+  pointer-events: none;
+  opacity: 0.96;
+}
+
+.zportrait__face-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zportrait__face-canvas,
+.zportrait__placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transition: transform 0.7s var(--ease-out);
+}
+
+.zportrait.is-revealed .zportrait__face-canvas,
+.zportrait.is-revealed .zportrait__placeholder {
+  transform: scale(1.03);
+}
+
+/* Marker doodles */
+.zportrait__doodles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.zportrait__stroke {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 0.75s var(--ease-out);
+}
+
+.zportrait__stroke--star { transition-delay: 0.08s; }
+.zportrait__stroke--box { transition-delay: 0.14s; }
+
+.zportrait__doodles.is-active .zportrait__stroke {
+  stroke-dashoffset: 0;
+}
+
+/* Neymar / Supreme style solid yellow zine badge */
+.zportrait__badge {
+  position: absolute;
+  left: clamp(0.75rem, 1.5vw, 1.15rem);
+  bottom: clamp(0.75rem, 1.5vw, 1.15rem);
+  z-index: 2;
+  padding: 0.35rem 0.6rem;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* Layer 2: Top dithered ski-gear layer */
+.zportrait__over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle var(--mr) at var(--mx) var(--my),
+    transparent 0%,
+    transparent 74%,
+    rgb(0 0 0 / 0.35) 88%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--mr) at var(--mx) var(--my),
+    transparent 0%,
+    transparent 74%,
+    rgb(0 0 0 / 0.35) 88%,
+    #000 100%
+  );
+  transition:
+    --mr 0.35s var(--ease-out),
+    opacity 0.5s var(--ease-out);
+}
+
+.zportrait__over-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.zportrait__ski-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Pointer peek lens */
+.zportrait:hover:not(.is-revealed),
+.zportrait.is-peeking {
+  --mr: clamp(120px, 15vw, 200px);
+}
+
+/* Keyboard focus peek when not fully revealed */
+.zportrait:focus-visible:not(.is-revealed):not(.is-peeking) {
+  --mx: 50%;
+  --my: 44%;
+  --mr: clamp(130px, 16vw, 210px);
+}
+
+/* Full reveal on click / tap / Enter / Space */
+.zportrait.is-revealed .zportrait__over {
+  opacity: 0;
+}
+
+/* Corner hint pill */
+.zportrait__hint {
+  position: absolute;
+  top: clamp(0.75rem, 1.5vw, 1.15rem);
+  right: clamp(0.75rem, 1.5vw, 1.15rem);
+  z-index: 4;
+  padding: 0.35rem 0.6rem;
+  background: rgb(13 13 16 / 0.85);
+  color: var(--snow);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.zportrait.is-revealed .zportrait__hint {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+@media (hover: none) {
+  .zportrait {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zportrait__stroke {
+    stroke-dashoffset: 0;
+  }
+}

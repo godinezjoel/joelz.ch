@@ -1,0 +1,389 @@
+/* ==========================================================
+   AboutMe Page (/about) — Interactive zine portrait, toolkit,
+   flipped experience timeline & closing CTA
+   ========================================================== */
+
+.aboutme {
+  max-width: var(--max);
+  margin: 0 auto;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + clamp(1.5rem, 3vw, 2.5rem)) var(--gutter) clamp(4rem, 8vw, 6rem);
+}
+
+.aboutme__head {
+  display: grid;
+  gap: 0.75rem;
+  margin: clamp(1rem, 2.5vw, 2rem) 0 clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.aboutme__title {
+  font-family: var(--font-accent);
+  font-stretch: normal;
+  font-weight: 400;
+  font-size: clamp(3.2rem, 10vw, 9.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.aboutme__title em {
+  font-style: normal;
+  color: var(--orange);
+}
+
+/* Section 1: Sticky portrait left + scrolling bio/toolkit right */
+.aboutme__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) var(--gutter);
+  align-items: start;
+}
+
+.aboutme__figure {
+  grid-column: 1 / span 7;
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+  z-index: 2;
+}
+
+.aboutme__col {
+  grid-column: 8 / span 5;
+  display: grid;
+  gap: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.aboutme__lead {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.5vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.aboutme__copy {
+  max-width: 42ch;
+  color: var(--ink-soft);
+  font-size: clamp(1.05rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.aboutme__label {
+  font-weight: 400;
+  color: var(--ink-soft);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.aboutme__do {
+  list-style: none;
+}
+
+.aboutme__do li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--snow-2);
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 600;
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  letter-spacing: -0.01em;
+}
+
+.aboutme__idx {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* Toolkit -------------------------------------------------- */
+.aboutme__toolkit {
+  display: grid;
+  gap: 1.85rem;
+  margin-top: 1.25rem;
+}
+
+.aboutme__tool-group {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.aboutme__tool-head {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.aboutme__tool-head span {
+  color: var(--orange);
+}
+
+.aboutme__tools-grid {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.75rem;
+}
+
+.aboutme__tool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: center;
+  width: 68px;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.aboutme__tool-card:hover {
+  transform: translateY(-3px);
+}
+
+.aboutme__tool-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.aboutme__tool-icon svg {
+  width: 100%;
+  height: 100%;
+  max-width: 28px;
+  max-height: 28px;
+  display: block;
+}
+
+.aboutme__tool-card:hover .aboutme__tool-icon {
+  color: var(--orange);
+  transform: scale(1.08);
+}
+
+.aboutme__tool-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color 0.25s var(--ease-out);
+}
+
+.aboutme__tool-card:hover .aboutme__tool-name {
+  color: var(--ink);
+}
+
+/* Off the screen ------------------------------------------- */
+.aboutme__off {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.aboutme__off li {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  transition: background 0.25s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.aboutme__off li:hover {
+  background: var(--yellow);
+  transform: rotate(-2deg);
+}
+
+/* Section 2: Flipped 2-column Experience ------------------- */
+.aboutme__experience {
+  margin-top: clamp(4.5rem, 8vw, 7.5rem);
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--ink);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) var(--gutter);
+  align-items: start;
+}
+
+.aboutme__exp-list {
+  grid-column: 1 / span 7;
+}
+
+.aboutme__exp-side {
+  grid-column: 9 / span 4;
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+  display: grid;
+  gap: 1rem;
+}
+
+.aboutme__exp-title {
+  font-family: var(--font-accent);
+  font-stretch: normal;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5.5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.aboutme__exp-title em {
+  font-style: normal;
+  color: var(--orange);
+}
+
+.aboutme__exp-note {
+  font-size: clamp(1rem, 1.15vw, 1.1rem);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 34ch;
+}
+
+.aboutme__exp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--snow-2);
+  color: var(--ink);
+}
+
+.aboutme__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+/* Section 3: Closing CTA band ------------------------------ */
+.aboutme__cta {
+  margin-top: clamp(5rem, 10vw, 9rem);
+  margin-bottom: clamp(3rem, 6vw, 5.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.aboutme__cta-title {
+  font-family: var(--font-accent);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 9.4vw, 10.5rem);
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: default;
+  user-select: none;
+}
+
+.aboutme__cta-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.aboutme__cta-line-inner {
+  display: inline-block;
+}
+
+.aboutme__cta-accent {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: clamp(2px, 0.22vw, 4px) var(--orange);
+  transition:
+    color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left bottom;
+}
+
+/* Alpine carve slash under "mind?" */
+.aboutme__cta-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.04em;
+  width: 100%;
+  height: clamp(3px, 0.35vw, 6px);
+  background: var(--orange);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aboutme__cta-q {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center bottom;
+}
+
+/* Kinetic interaction on title / accent hover */
+.aboutme__cta-title:hover .aboutme__cta-accent,
+.aboutme__cta-accent:hover {
+  color: var(--orange);
+  -webkit-text-stroke-color: var(--orange);
+  transform: skewX(-7deg) translateX(8px);
+}
+
+.aboutme__cta-title:hover .aboutme__cta-accent::after,
+.aboutme__cta-accent:hover::after {
+  transform: scaleX(1);
+}
+
+.aboutme__cta-title:hover .aboutme__cta-q,
+.aboutme__cta-accent:hover .aboutme__cta-q {
+  transform: rotate(10deg) scale(1.08);
+}
+
+/* Action buttons */
+.aboutme__cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .aboutme__figure,
+  .aboutme__col,
+  .aboutme__exp-list,
+  .aboutme__exp-side {
+    grid-column: 1 / -1;
+    position: static;
+  }
+
+  .aboutme__exp-side {
+    order: -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .aboutme__cta-title {
+    font-size: clamp(2.4rem, 11.5vw, 4rem);
+    line-height: 0.92;
+  }
+
+  .aboutme__cta-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .aboutme__cta-btn,
+  .aboutme__cta-ghost {
+    justify-content: center;
+    width: 100%;
+  }
+}

@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { gsap, ScrollTrigger, prefersReducedMotion, lenis } from '../lib/smoothScroll.js'
 import { site } from '../content.js'
 import './Nav.css'
 
 const LINKS = [
-  { id: 'work', label: 'Work' },
-  { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
+  { to: '/#work', id: 'work', label: 'Work' },
+  { to: '/about', id: null, label: 'About me' },
 ]
 
 export default function Nav() {
   const navRef = useRef(null)
   const [hidden, setHidden] = useState(false)
   const [dark, setDark] = useState(false)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
     const triggers = []
+    setHidden(false)
+    setDark(false)
 
-    // Hide on scroll down, show on scroll up (skipped for reduced motion)
-    if (!reduced) {
+    // Hide on scroll down only on the long Home descent (keep visible on /about)
+    if (!reduced && pathname === '/') {
       triggers.push(
         ScrollTrigger.create({
           start: 0,
@@ -33,7 +36,7 @@ export default function Nav() {
       )
     }
 
-    // Light text while over the dark contact section
+    // Light text while over the dark contact section on Home
     const contact = document.getElementById('contact')
     if (contact) {
       triggers.push(
@@ -46,35 +49,56 @@ export default function Nav() {
       )
     }
 
-    // Entry fade
-    let tween
-    if (!reduced) {
-      tween = gsap.from(navRef.current.querySelectorAll('[data-nav-item]'), {
-        y: -12,
-        autoAlpha: 0,
-        duration: 1,
-        stagger: 0.06,
-        ease: 'expo.out',
-        delay: 0.9,
-      })
-    }
-
     return () => {
       triggers.forEach((t) => t.kill())
-      tween?.kill()
     }
+  }, [pathname])
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !navRef.current) return
+    const ctx = gsap.context(() => {
+      gsap.from('[data-nav-item]', {
+        y: -10,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.05,
+        ease: 'expo.out',
+        delay: 0.2,
+        clearProps: 'transform,opacity',
+      })
+    }, navRef)
+    return () => ctx.revert()
   }, [])
 
-  // Smooth anchor jumps through Lenis when it's running
-  const go = (e, id) => {
+  const scrollToSection = (id) => {
     const target = document.getElementById(id)
     if (!target) return
-    e.preventDefault()
-    if (lenis) lenis.scrollTo(target, { duration: 1.6 })
-    else target.scrollIntoView()
-    history.replaceState(null, '', `#${id}`)
+    lenis?.resize()
+    if (lenis) lenis.scrollTo(target, { duration: 1.4 })
+    else target.scrollIntoView({ behavior: 'smooth' })
     target.setAttribute('tabindex', '-1')
     target.focus({ preventScroll: true })
+  }
+
+  const handleLinkClick = (e, item) => {
+    if (!item.id) return // let <Link to="/about"> navigate normally
+
+    if (pathname === '/') {
+      e.preventDefault()
+      scrollToSection(item.id)
+      window.history.replaceState(null, '', `#${item.id}`)
+    }
+  }
+
+  const handleLogoClick = (e) => {
+    if (pathname !== '/') return
+    e.preventDefault()
+    lenis?.resize()
+    if (lenis) lenis.scrollTo(0, { duration: 1.2 })
+    else window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (window.location.hash) {
+      window.history.replaceState(null, '', '/')
+    }
   }
 
   return (
@@ -82,35 +106,43 @@ export default function Nav() {
       ref={navRef}
       className={`nav${hidden ? ' is-hidden' : ''}${dark ? ' is-dark' : ''}`}
     >
-      {/* Logo slot — swap the inner span for Joel's SVG logo */}
-      <a
-        href="#top"
+      <Link
+        to="/"
         className="nav__logo"
         aria-label={`${site.name} — back to top`}
-        onClick={(e) => go(e, 'top')}
+        onClick={handleLogoClick}
         data-nav-item
       >
-        <span className="nav__wordmark" aria-hidden="true">JG</span>
+        <img
+          src="/logo.svg"
+          alt=""
+          width="28"
+          height="28"
+          className="nav__logo-img"
+          aria-hidden="true"
+        />
         <span className="nav__logo-sub mono" aria-hidden="true">{site.name}</span>
-      </a>
+      </Link>
 
       <nav className="nav__links" aria-label="Primary">
         <ul>
           {LINKS.map((l, i) => (
-            <li key={l.id} data-nav-item>
-              <a href={`#${l.id}`} className="nav__link mono" onClick={(e) => go(e, l.id)}>
+            <li key={l.label} data-nav-item>
+              <Link
+                to={l.to}
+                className="nav__link mono"
+                aria-current={!l.id && pathname === l.to ? 'page' : undefined}
+                onClick={(e) => handleLinkClick(e, l)}
+              >
                 <span className="nav__idx" aria-hidden="true">0{i + 1}</span>
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
       </nav>
 
-      <p className="nav__status mono" data-nav-item>
-        <span className="nav__dot" aria-hidden="true" />
-        <span className="nav__status-text">{site.status}</span>
-      </p>
+      <span className="nav__spacer" aria-hidden="true" />
     </header>
   )
 }

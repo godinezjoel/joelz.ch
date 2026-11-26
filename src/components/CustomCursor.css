@@ -1,0 +1,50 @@
+/* ==========================================================
+   CustomCursor — 1:1 yellow dot cursor (no native cursor, no lag/fade)
+   ========================================================== */
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+.ccursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--yellow);
+  border: 1px solid rgb(13 13 16 / 0.22);
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+
+.ccursor.is-visible {
+  display: block;
+}
+
+/* Contrasting center dot inside yellow-filled buttons so pointer stays crisp */
+.ccursor.is-over-button {
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  border-color: var(--yellow);
+}
+
+.ccursor.is-pressed {
+  background: var(--orange);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: auto !important;
+  }
+
+  .ccursor {
+    display: none !important;
+  }
+}

@@ -65,10 +65,10 @@ function buildLine({ w, vh, endY, heroBottom, contactTop, obstacles = [], seed =
 
   let curY = heroExitY
   let lastSide = 1
-  const finishY = Math.min(endY, contactTop ? contactTop + 140 : endY)
+  const finishY = endY
 
   // 3. Playful descent down the mountain with varied skiing maneuvers
-  while (curY < finishY - vh * 0.55) {
+  while (curY < finishY - Math.min(vh * 0.35, 260)) {
     const remain = finishY - curY
     const move = Math.floor(rand() * 4)
 
@@ -123,10 +123,12 @@ function buildLine({ w, vh, endY, heroBottom, contactTop, obstacles = [], seed =
     }
   }
 
-  // 4. Smooth arrival into the valley (centering near 0.48-0.52 w)
+  // 4. Run out past the contact edge so the trace slides underneath the footer
+  //    instead of hooking back sideways. Generous dy keeps the final curve smooth.
+  const exitY = Math.max(curY, endY) + Math.max(vh * 0.5, 360)
   waypoints.push({
-    x: w * (0.48 + (rand() - 0.5) * 0.08),
-    y: endY,
+    x: cx + -lastSide * w * (mobile ? 0.12 : 0.08 + rand() * 0.1),
+    y: exitY,
     tag: 'VALLEY',
     side: 0,
   })
@@ -290,7 +292,7 @@ export default function SkiLine() {
       if (contact) {
         const cr = contact.getBoundingClientRect()
         contactTop = Math.round(cr.top - mr.top)
-        endY = contactTop + Math.min(cr.height * 0.55, vh * 0.6)
+        endY = Math.round(contactTop)
       }
       const obstacleSelector = [
         '.work__header',
@@ -383,9 +385,18 @@ export default function SkiLine() {
     }
 
     const target = () => {
-      const y = window.innerHeight * 0.5 - main.getBoundingClientRect().top
-      if (y <= 0) return 0
-      if (y >= geo.ys[geo.ys.length - 1]) return geo.total
+      const rect = main.getBoundingClientRect()
+      const maxScroll = Math.max(1, (document.documentElement.scrollHeight || main.offsetHeight) - window.innerHeight)
+      const currentScroll = Math.max(0, -rect.top)
+      const p = Math.min(1, Math.max(0, currentScroll / maxScroll))
+
+      if (p <= 0.002) return 0
+      if (p >= 0.985) return geo.total
+
+      const endY = geo.ys[geo.ys.length - 1]
+      const lead = (window.innerHeight * 0.5) + (p * window.innerHeight * 0.5)
+      const y = currentScroll + lead
+      if (y >= endY) return geo.total
       return interp(geo.ys, geo.lens, y)
     }
 
@@ -443,20 +454,9 @@ export default function SkiLine() {
             })}
           </g>
 
-          <g
-            ref={tipRef}
-            className="skiline__tip"
-            onClick={reroll}
-            role="button"
-            tabIndex={0}
-            aria-label="Carve fresh freeride line"
-            title="Click to carve fresh line"
-          >
+          <g ref={tipRef} className="skiline__tip">
             <circle className="skiline__tip-ring" r="11" />
             <circle className="skiline__tip-dot" r="4" />
-            <text className="skiline__tip-badge mono" x="16" y="3.5">
-              REROLL ⟳
-            </text>
           </g>
         </svg>
       )}

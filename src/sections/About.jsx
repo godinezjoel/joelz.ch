@@ -1,14 +1,17 @@
 import { useLayoutEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { gsap, prefersReducedMotion } from '../lib/smoothScroll.js'
 import { site } from '../content.js'
 import './About.css'
 
 // Editorial statement, revealed word by word on scroll.
-const STATEMENT =
-  'Apprentice developer at Swiss Post by day. On weekends I chase fresh lines in the Alps. I build web things the same way — fast, precise, and with style.'
+const STATEMENT_LEAD =
+  'During the week I write code. On weekends I’m up at First in Grindelwald, looking for fresh snow. Both come down to the same thing:'
+const STATEMENT_ACCENT = 'pick a line and commit to it.'
+const STATEMENT = `${STATEMENT_LEAD} ${STATEMENT_ACCENT}`
 
-const WHAT_I_DO = ['Web development', 'Interfaces & motion', 'Landing pages', 'Motion design videos']
-const OFF_SCREEN = ['Skiing', 'Streetwear', 'Football']
+const WHAT_I_DO = ['Websites & landing pages', 'Web apps, front to back', 'Interfaces & design']
+const OFF_SCREEN = ['Skiing', 'Gym', 'Fashion', 'Friends']
 
 export default function About() {
   const root = useRef(null)
@@ -65,9 +68,14 @@ export default function About() {
       <p className="about__statement">
         <span className="sr-only">{STATEMENT}</span>
         <span aria-hidden="true">
-          {STATEMENT.split(' ').map((w, i) => (
-            <span className="about__word" key={i}>
+          {STATEMENT_LEAD.split(' ').map((w, i) => (
+            <span className="about__word" key={`l-${i}`}>
               {w}{' '}
+            </span>
+          ))}
+          {STATEMENT_ACCENT.split(' ').map((w, i, arr) => (
+            <span className="about__word about__word--accent" key={`a-${i}`}>
+              {w}{i < arr.length - 1 ? ' ' : ''}
             </span>
           ))}
         </span>
@@ -77,18 +85,19 @@ export default function About() {
         <figure className="about__figure about__reveal">
           <div className="about__frame">
             <img
-              className="about__img"
               src="/images/about.jpg"
-              alt="Fresh ski tracks carved into a steep, snow-covered Alpine slope"
+              alt="Fresh ski tracks carved into the snow at Birg below the Schilthorn peak in Lauterbrunnen"
+              className="about__img"
               loading="lazy"
               decoding="async"
             />
-            <span className="about__crosshair" aria-hidden="true" />
+            <span className="about__corner about__corner--tl mono" aria-hidden="true">
+              Birg · Schilthorn
+            </span>
+            <span className="about__corner about__corner--tr mono" aria-hidden="true">
+              (46.5618° N, 7.8576° E)
+            </span>
           </div>
-          <figcaption className="mono about__caption">
-            <span>Fig. 03 — Home slopes</span>
-            <span>{site.coords}</span>
-          </figcaption>
         </figure>
 
         <div className="about__lists">
@@ -114,9 +123,13 @@ export default function About() {
           </div>
 
           <p className="about__note about__reveal">
-            Based in {site.location}. Currently building at Swiss Post and taking on a few
-            freelance projects on the side.
+            Based in {site.location}. Training as an application developer
+            (Informatiker EFZ) at Swiss Post.
           </p>
+
+          <Link to="/about" className="btn about__more about__reveal">
+            More about me <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
     </section>

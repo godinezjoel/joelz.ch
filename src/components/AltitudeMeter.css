@@ -40,40 +40,19 @@
 }
 
 .altitude-hud__reroll {
-  pointer-events: auto;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
-  padding: 0.2rem 0.5rem;
+  pointer-events: none;
   margin-top: 0.3rem;
-  border-radius: 999px;
-  border: 1px solid currentColor;
+  opacity: 0;
+}
+/* inherits HUD ink/snow colour; hover comes from the shared .btn system */
+.btn.altitude-hud__reroll {
   color: inherit;
-  opacity: 0.6;
-  background: transparent;
-  cursor: pointer;
-  transition:
-    opacity 0.2s var(--ease-out),
-    color 0.2s var(--ease-out),
-    border-color 0.2s var(--ease-out),
-    transform 0.2s var(--ease-out);
+  border-color: currentColor;
 }
 
-.altitude-hud__reroll:hover,
-.altitude-hud__reroll:focus-visible {
+.altitude-hud__reroll.is-visible {
+  pointer-events: auto;
   opacity: 1;
-  color: var(--orange);
-  border-color: var(--orange);
-  transform: translateY(-1px);
-}
-
-.altitude-hud--dark .altitude-hud__reroll {
-  border-color: rgba(244, 243, 239, 0.4);
-}
-
-.altitude-hud--dark .altitude-hud__reroll:hover,
-.altitude-hud--dark .altitude-hud__reroll:focus-visible {
-  border-color: var(--orange);
 }
 
 .altitude-hud__track {
@@ -88,7 +67,7 @@
 }
 
 .altitude-hud--dark .altitude-hud__track {
-  background: rgba(244, 243, 239, 0.2);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .altitude-hud__bar {

@@ -1,28 +1,42 @@
 import { useEffect } from 'react'
-import { initSmoothScroll } from './lib/smoothScroll.js'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { initSmoothScroll, lenis, ScrollTrigger } from './lib/smoothScroll.js'
 import Nav from './sections/Nav.jsx'
-import Hero from './sections/Hero.jsx'
-import Projects from './sections/Projects.jsx'
-import About from './sections/About.jsx'
-import Contact from './sections/Contact.jsx'
-import SkiLine from './components/SkiLine.jsx'
-import AltitudeMeter from './components/AltitudeMeter.jsx'
+import Home from './pages/Home.jsx'
+import AboutMe from './pages/AboutMe.jsx'
+import MotionBlurDefs from './components/MotionBlurDefs.jsx'
+import ContactDrawer from './components/ContactDrawer.jsx'
+import CustomCursor from './components/CustomCursor.jsx'
 
 function App() {
+  const { pathname, hash } = useLocation()
+
   useEffect(() => initSmoothScroll(), [])
+
+  useEffect(() => {
+    if (!hash) {
+      if (lenis) lenis.scrollTo(0, { immediate: true })
+      else window.scrollTo(0, 0)
+    }
+    const raf = requestAnimationFrame(() => {
+      lenis?.resize()
+      ScrollTrigger.refresh()
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [pathname, hash])
 
   return (
     <>
+      <CustomCursor />
+      <MotionBlurDefs />
       <a href="#main" className="skip-link">Skip to content</a>
       <Nav />
-      <AltitudeMeter />
-      <main id="main" style={{ position: 'relative' }}>
-        <SkiLine />
-        <Hero />
-        <Projects />
-        <About />
-        <Contact />
-      </main>
+      <ContactDrawer />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<AboutMe />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   )
 }

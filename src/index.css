@@ -3,17 +3,27 @@
    Shared by every section. Do not hardcode colors elsewhere.
    ========================================================== */
 
+@font-face {
+  font-family: 'Krait';
+  src: url('/fonts/KraitSolid.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Palette */
-  --snow: #f4f3ef;        /* page background */
-  --snow-2: #e9e7e1;      /* subtle surfaces, dividers */
+  --snow: #ffffff;        /* pure white page background */
+  --snow-2: #ebebeb;      /* subtle surfaces, cards, dividers */
   --ink: #0d0d10;         /* text, lines */
   --ink-soft: #55555c;    /* secondary text (AA on snow) */
   --cobalt: #1435e0;      /* large image blocks, links */
   --orange: #ff5a1f;      /* the line, accents, hover. NOT for small text on snow */
+  --yellow: #e8c426;      /* zine poster yellow, stickers, behind cutouts. NOT for small text on snow */
 
   /* Type */
   --font-display: 'Archivo', system-ui, sans-serif; /* use font-stretch: 125% for wide */
+  --font-accent: 'Krait', var(--font-display);
   --font-body: 'Archivo', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
@@ -48,22 +58,11 @@ html.lenis body { height: auto; }
 
 body {
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   color: var(--ink);
   background-color: var(--snow);
   overflow-x: hidden;
-}
-
-/* Film grain over everything — subtle paper/snow texture */
-body::after {
-  content: '';
-  position: fixed;
-  inset: -50%;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 img, video, svg { display: block; max-width: 100%; }
@@ -80,10 +79,74 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Utility: technical micro-label, e.g. (46.9480° N, 7.4474° E) */
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* ==========================================================
+   Button system — one shape, one type, one hover.
+   Pill + mono caps. Variants change only the RESTING state;
+   every button shares the same hover/focus: --yellow fill, --ink text.
+   --orange is reserved for the ski line & accents, never button hover.
+
+   .btn                 outline (default)
+   .btn--solid          ink fill (primary action)
+   .btn--quiet          no border at rest (inline/nav actions)
+   .btn--on-dark        outline on --ink backgrounds
+   .btn--xs/--sm/--lg   sizes (default = md, 44px)
+   .btn--icon           square/circle icon-only button
+   Component overrides must use `.btn.component` (index.css loads last).
+   ========================================================== */
+.btn {
+  --btn-h: 44px;
+  --btn-px: 1.3rem;
+  --btn-fs: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  height: var(--btn-h);
+  padding: 0 var(--btn-px);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--btn-fs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+}
+.btn svg { width: 1.25em; height: 1.25em; flex-shrink: 0; }
+
+.btn--solid   { background: var(--ink); color: var(--snow); }
+.btn--quiet   { border-color: transparent; }
+.btn--on-dark { border-color: rgb(255 255 255 / 0.35); color: var(--snow); }
+
+.btn--xs { --btn-h: 24px; --btn-px: 0.6rem;  --btn-fs: 0.625rem; }
+.btn--sm { --btn-h: 36px; --btn-px: 0.95rem; --btn-fs: 0.6875rem; }
+.btn--lg { --btn-h: 56px; --btn-px: 2rem;    --btn-fs: 0.875rem; }
+.btn--icon { width: var(--btn-h); padding: 0; }
+
+/* The one shared interaction state (hover = keyboard focus = custom-cursor) */
+.btn:hover:not(:disabled),
+.btn:focus-visible:not(:disabled),
+.btn.is-cursor-active:not(:disabled) {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.btn:active:not(:disabled) { background: #d4b11c; border-color: #d4b11c; }
+.btn:disabled { opacity: 0.5; cursor: default; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -103,4 +166,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Oakley-style directional speed streak while scrolling fast */
+html.is-streaking .hero__media-frame,
+html.is-streaking .poster__frame,
+html.is-streaking .about__frame {
+  filter: url(#oakley-scroll-blur);
+}
+
+html.is-streaking .hero__name,
+html.is-streaking .work__heading {
+  filter: url(#oakley-scroll-text-blur);
+  transform: skewY(var(--scroll-skew, 0deg));
 }

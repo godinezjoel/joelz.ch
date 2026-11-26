@@ -1,12 +1,15 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { projects, site } from '../content.js'
 import { gsap, prefersReducedMotion } from '../lib/smoothScroll.js'
 import ProjectCard from '../components/ProjectCard.jsx'
+import ProjectModal from '../components/ProjectModal.jsx'
 import './Projects.css'
 
 /** (02) Selected work — projects presented as release posters. */
 export default function Projects() {
   const root = useRef(null)
+  const triggerRef = useRef(null)
+  const [activeProject, setActiveProject] = useState(null)
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
@@ -24,9 +27,12 @@ export default function Projects() {
       gsap.utils.toArray('.poster').forEach((card) => {
         const frame = card.querySelector('.poster__frame')
         const inner = card.querySelector('.poster__parallax')
+        const blurNode = card.querySelector('.poster__blur-node')
         const meta = card.querySelectorAll('.poster__reveal')
+        const filterId = inner?.dataset.blurId
+        const enterBlur = { dy: 8 }
 
-        // Reveal: frame unmasks bottom → top, card settles up
+        // Reveal: frame unmasks bottom → top, card settles up with subtle vertical optical softening
         const tl = gsap.timeline({
           scrollTrigger: { trigger: card.parentElement, start: 'top 85%' },
         })
@@ -37,13 +43,40 @@ export default function Projects() {
             { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.out' },
             0,
           )
+          .to(
+            enterBlur,
+            {
+              dy: 0,
+              duration: 1.15,
+              ease: 'power2.out',
+              onStart: () => {
+                if (inner && blurNode && filterId) {
+                  inner.dataset.entering = '1'
+                  blurNode.setAttribute('stdDeviation', '0 8')
+                  inner.style.filter = `url(#${filterId})`
+                }
+              },
+              onUpdate: () => {
+                blurNode?.setAttribute('stdDeviation', `0 ${enterBlur.dy.toFixed(2)}`)
+              },
+              onComplete: () => {
+                if (inner && blurNode) {
+                  delete inner.dataset.entering
+                  blurNode.setAttribute('stdDeviation', '0 0')
+                  inner.style.filter = ''
+                }
+              },
+            },
+            0.1,
+          )
           .from(
             meta,
             { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', stagger: 0.06 },
             0.35,
           )
 
-        // Image parallax inside the frame
+        // Image parallax inside the frame (skipped for screenshots that must show in full)
+        if (card.classList.contains('poster--contain')) return
         gsap.fromTo(
           inner,
           { yPercent: -6 },
@@ -58,6 +91,16 @@ export default function Projects() {
 
     return () => ctx.revert()
   }, [])
+
+  const openProject = (project, triggerEl) => {
+    if (triggerEl) triggerRef.current = triggerEl
+    setActiveProject(project)
+  }
+
+  const closeProject = () => {
+    setActiveProject(null)
+    triggerRef.current?.focus({ preventScroll: true })
+  }
 
   return (
     <section id="work" className="work" ref={root} aria-labelledby="work-title">
@@ -78,10 +121,17 @@ export default function Projects() {
       <ol className="work__grid">
         {projects.map((project, i) => (
           <li key={project.id} className={`work__item work__item--${(i % 3) + 1}`}>
-            <ProjectCard project={project} total={projects.length} />
+            <ProjectCard project={project} total={projects.length} onSelect={openProject} />
           </li>
         ))}
       </ol>
+
+      <ProjectModal
+        project={activeProject}
+        projects={projects}
+        onClose={closeProject}
+        onSelect={setActiveProject}
+      />
     </section>
   )
 }

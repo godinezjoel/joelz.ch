@@ -1,13 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { gsap, prefersReducedMotion, lenis } from '../lib/smoothScroll.js'
+import { gsap, prefersReducedMotion } from '../lib/smoothScroll.js'
 import { site } from '../content.js'
 import './Hero.css'
 
-const DISCIPLINES = ['Interfaces', 'Motion', 'Landing pages']
+const DISCIPLINES = ['Web apps', 'Interfaces', 'Backend']
 
 export default function Hero() {
   const rootRef = useRef(null)
   const nameRef = useRef(null)
+  const imgRef = useRef(null)
+  const imgBlurRef = useRef(null)
+  const textBlurRef = useRef(null)
   const [imgFailed, setImgFailed] = useState(false)
 
   const lines = site.name.toUpperCase().split(' ')
@@ -44,20 +47,61 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(rootRef)
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 })
+      const lineInners = q('.hero__line-inner')
+      const heroImg = imgRef.current
+      const imgStreak = { dx: 34 }
+      const textStreak = { dx: 22 }
+
+      if (heroImg && imgBlurRef.current) {
+        imgBlurRef.current.setAttribute('stdDeviation', '34 0')
+        heroImg.style.filter = 'url(#oakley-hero-img-blur)'
+      }
+      if (lineInners.length && textBlurRef.current) {
+        textBlurRef.current.setAttribute('stdDeviation', '22 0')
+        lineInners.forEach((el) => {
+          el.style.filter = 'url(#oakley-hero-text-blur)'
+        })
+      }
 
       tl.from(q('.hero__char'), { yPercent: 115, duration: 1.5, stagger: 0.04 })
+        .to(
+          textStreak,
+          {
+            dx: 0,
+            duration: 1.4,
+            ease: 'expo.out',
+            onUpdate: () => {
+              textBlurRef.current?.setAttribute('stdDeviation', `${textStreak.dx.toFixed(2)} 0`)
+            },
+            onComplete: () => {
+              lineInners.forEach((el) => {
+                el.style.filter = ''
+              })
+            },
+          },
+          0
+        )
         .fromTo(
           q('.hero__media-frame'),
           { clipPath: 'inset(100% 0% 0% 0%)' },
           { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut' },
           0.1
         )
-        .from(q('.hero__img'), { scale: 1.35, duration: 2.2 }, 0.1)
-        .fromTo(
-          q('.hero__cross [data-draw]'),
-          { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: 1.8, stagger: 0.12, ease: 'power3.inOut' },
-          0.6
+        .from(q('.hero__img'), { scale: 1.35, xPercent: -4, duration: 2.2 }, 0.1)
+        .to(
+          imgStreak,
+          {
+            dx: 0,
+            duration: 1.75,
+            ease: 'expo.out',
+            onUpdate: () => {
+              imgBlurRef.current?.setAttribute('stdDeviation', `${imgStreak.dx.toFixed(2)} 0`)
+            },
+            onComplete: () => {
+              if (heroImg) heroImg.style.filter = ''
+            },
+          },
+          0.2
         )
         .from(
           q('[data-hero-fade]'),
@@ -80,57 +124,64 @@ export default function Hero() {
     return () => ctx.revert()
   }, [])
 
-  const toWork = (e) => {
-    const target = document.getElementById('work')
-    if (!target || !lenis) return
-    e.preventDefault()
-    lenis.scrollTo(target, { duration: 1.6 })
-  }
-
   return (
     <section id="top" className="hero" ref={rootRef} aria-label="Intro">
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+        style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
+      >
+        <defs>
+          <filter id="oakley-hero-img-blur" x="-15%" y="-5%" width="130%" height="110%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur ref={imgBlurRef} in="SourceGraphic" stdDeviation="0 0" edgeMode="duplicate" />
+          </filter>
+          <filter id="oakley-hero-text-blur" x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur ref={textBlurRef} in="SourceGraphic" stdDeviation="0 0" />
+          </filter>
+        </defs>
+      </svg>
+
       {/* Row 1 — poster meta */}
       <p className="hero__tag mono" data-hero-fade>
         <span className="hero__tag-mark" aria-hidden="true" />
         Draw your line
       </p>
-      <p className="hero__coords mono" data-hero-fade>{site.coords}</p>
-      <p className="hero__loc mono" data-hero-fade>{site.location}</p>
 
-      {/* Row 2 — disciplines + image block */}
-      <ul className="hero__disciplines mono" data-hero-fade>
-        {DISCIPLINES.map((d, i) => (
-          <li key={d}>
-            <span aria-hidden="true">(0{i + 1})</span> {d}
-          </li>
-        ))}
-      </ul>
+      {/* Row 2 — role + disciplines + image block */}
+      <div className="hero__side">
+        <p className="hero__role mono" data-hero-fade>
+          {site.role}
+          <br />
+          <span className="hero__muted">Portfolio — {new Date().getFullYear()}</span>
+        </p>
+        <ul className="hero__disciplines mono" data-hero-fade>
+          {DISCIPLINES.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      </div>
 
       <figure className="hero__media">
         <div className="hero__media-frame">
           {!imgFailed && (
             <img
+              ref={imgRef}
               className="hero__img"
               src="/images/hero.jpg"
-              alt="Motion-blurred skier carving through fresh snow under a cobalt sky"
+              alt="Ski tour to Menigstand in Diemtigtal on a crisp sunny day"
               onError={() => setImgFailed(true)}
               fetchPriority="high"
             />
           )}
+          <span className="hero__corner hero__corner--tl mono" aria-hidden="true">
+            Menigstand · Diemtigtal
+          </span>
+          <span className="hero__corner hero__corner--tr mono" aria-hidden="true">
+            (46.5900° N, 7.4600° E)
+          </span>
         </div>
-
-        {/* Thin poster crosshair overlay */}
-        <svg className="hero__cross" viewBox="0 0 200 200" aria-hidden="true">
-          <circle data-draw cx="100" cy="100" r="92" pathLength="1" />
-          <circle data-draw cx="100" cy="100" r="46" pathLength="1" />
-          <line data-draw x1="0" y1="100" x2="200" y2="100" pathLength="1" />
-          <line data-draw x1="100" y1="0" x2="100" y2="200" pathLength="1" />
-        </svg>
-
-        <figcaption className="hero__caption mono" data-hero-fade>
-          <span>Fig. 01 — First tracks</span>
-          <span>↘ 2847 m</span>
-        </figcaption>
       </figure>
 
       {/* Row 3 — the name (only h1 on the page) */}
@@ -147,19 +198,11 @@ export default function Hero() {
         ))}
       </h1>
 
-      {/* Row 4 — body copy, role, scroll cue */}
+      {/* Row 4 — body copy */}
       <p className="hero__body" data-hero-fade>
-        Apprentice software developer at Swiss Post. I build web experiences
-        with motion and precision — every detail placed like a turn on a clean line.
+        I&rsquo;m Joel, 18, a full stack developer from Bern. I build clean, good-looking
+        websites and web apps that are fast, easy to use and get the small details right.
       </p>
-      <p className="hero__role mono" data-hero-fade>
-        {site.role}
-        <br />
-        <span className="hero__muted">Portfolio — {new Date().getFullYear()}</span>
-      </p>
-      <a href="#work" className="hero__scroll mono" onClick={toWork} data-hero-fade>
-        Scroll to descend <span className="hero__arrow" aria-hidden="true">↓</span>
-      </a>
     </section>
   )
 }

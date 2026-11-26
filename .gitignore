@@ -1,1 +1,15 @@
 node_modules
+dist
+.env
+.env.local
+worker/.dev.vars
+worker/.wrangler
+.tokensave
+graphify-out
+?USERPROFILE
+*USERPROFILE*
+
+# local-only
+.claude/settings.local.json
+**/.dev.vars
+**/.wrangler

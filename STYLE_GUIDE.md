@@ -122,21 +122,32 @@ All visual assets live in `public/images/` and are referenced from [`src/content
 
 ### The "Release Poster" Card Pattern ([`ProjectCard`](src/components/ProjectCard.jsx))
 1. **Default state:**
-   - Real-time canvas Floyd-Steinberg pixel dither ([`DitherImage`](src/components/DitherImage.jsx)) layered over the photography for an authentic printed-zine stipple.
-   - Multiply cobalt tint overlay (`.poster__tint` at `opacity: 0.85`).
-   - Subtle halftone dot screen (`.poster__dots`).
+   - Full-color crisp photography (`object-fit: cover; transform: scale(1.01)`) — **no dither, grayscale, or halftone overlays**.
    - Mono corner tags (`DROP 01/03`, project GPS coords).
 2. **Hover & `:focus-visible` state (strictly identical):**
-   - Full color restored (`grayscale(0) contrast(1) brightness(1)`), dither/cobalt/halftone layers fade out, subtle zoom (`scale(1.06)`).
+   - Subtle zoom (`scale(1.035)`) paired with a brief optical rack-focus blur reveal (`feGaussianBlur` settling `4 → 0`).
    - `"VIEW PROJECT →"` pill wipes in from left via `clip-path: inset(0 0 0 0)` alongside a `--yellow` zine drop stamp (always visible on `@media (hover: none)` touch devices).
    - Title underline draws in via `background-size: 100% 2px`.
 
-### Playful Zine Layering (About & Modals — "A + C" Restraint)
+### Home About & Playful Zine Layering (About & Modals — "A + C" Restraint)
 Keep Hero and the resting scroll disciplined; concentrate playful streetwear/retro-print touches in **About** and inside **hover/focus/modal** states:
-- **Two-Layer Interactive Portrait ([`ZinePortrait`](src/components/ZinePortrait.jsx)):** Top layer renders dithered ski gear (helmet/goggles/mask); hovering with a pointer opens a live radial mask revealing the Lamine-style face cutout layer underneath with `--yellow` `Krait` backdrop type on `--cobalt` and minimal `--orange`/`--yellow` SVG marker doodles (crown, eye-star). Keyboard (`Enter`/`Space`) and touch tap toggle full reveal (`aria-pressed`).
+- **Home About Poster ([`About.jsx`](src/sections/About.jsx)):** `4:5` portrait frame showcasing Joel's real photography from Birg / Schilthorn in Lauterbrunnen (`/images/about.jpg`) with corner telemetry tags (`BIRG · SCHILTHORN` and `(46.5618° N, 7.8576° E)`).
+- **Two-Layer Interactive Portrait ([`ZinePortrait`](src/components/ZinePortrait.jsx)):** Top layer renders full-color ski gear photography (`/images/about-ski.jpg`); hovering with a pointer opens a live radial mask revealing the bottom layer with `--yellow` `Krait` backdrop type on `--cobalt` and minimal `--orange`/`--yellow` SVG marker doodles (crown, eye-star). Keyboard (`Enter`/`Space`) and touch tap toggle full reveal (`aria-pressed`).
 - **Print Catalog Specs ([`ZineBarcode`](src/components/ZineBarcode.jsx)):** Inline deterministic SVG barcodes and `--yellow` edition stamps inside [`ProjectModal`](src/components/ProjectModal.jsx) for a technical streetwear lookbook finish.
 
 ---
+
+### Buttons — one system ([`index.css`](src/index.css) `.btn`)
+
+Every clickable button or button-styled link uses the shared `.btn` class. Never restyle a button's colours or hover inside a component file.
+
+- **Shape & type:** pill (`999px`), `--font-mono`, uppercase, `0.06em` tracking.
+- **One hover for everything:** `:hover` = `:focus-visible` = `.is-cursor-active` → `--yellow` fill, `--yellow` border, `--ink` text. No lift/translate (the custom cursor's magnetic pull owns `transform`).
+- **`--orange` is never a button hover.** It belongs to the ski line, dots and display accents.
+- **Variants change only the resting state:** `.btn` (outline), `.btn--solid` (ink fill, primary action), `.btn--quiet` (no border, inline actions), `.btn--on-dark` (outline on `--ink`).
+- **Sizes:** `.btn--xs` 24px (HUD), `.btn--sm` 36px, default 44px, `.btn--lg` 56px (page CTAs, form submit). `.btn--icon` for icon-only circles.
+- **Component overrides** (position, frosted background) must be written as `.btn.component`, because `index.css` loads after component CSS.
+- Text links (e.g. drawer email) use the same yellow marker highlight on hover, never orange text on `--snow`.
 
 ## 7. Motion Physics & Signature Effects
 
@@ -182,28 +193,32 @@ Every PR / agent change must pass these rules:
 c:\DEV\joelz.ch
 ├── public/
 │   ├── fonts/KraitSolid.otf         # Graphic display font (--font-accent)
-│   ├── images/                      # hero.jpg, about.jpg, project-01..03.jpg
+│   ├── images/                      # hero.jpg, about.jpg (Birg/Schilthorn), about-ski.jpg, project-01..03.jpg
 │   └── logo.svg                     # Brand mark (auto-inverts in dark Nav)
 └── src/
     ├── index.css                    # Design tokens, grain overlay, motion-blur hooks
     ├── content.js                   # All copy, coordinates, socials, project items
-    ├── App.jsx                      # Shell: MotionBlurDefs, Nav, ContactDrawer, HUD, <main>
+    ├── App.jsx                      # Router shell: CustomCursor, MotionBlurDefs, Nav, ContactDrawer
     ├── lib/smoothScroll.js          # Lenis + GSAP ScrollTrigger + prefersReducedMotion
+    ├── data/toolIcons.js            # SVG icon definitions for AboutMe toolkit grid
+    ├── pages/
+    │   ├── Home.jsx                 # Main descent page: AltitudeMeter + SkiLine + Hero/Projects/About/Contact
+    │   └── AboutMe.jsx / .css       # Dedicated /about page: ZinePortrait, Toolkit, ExperienceAccordion, CTA
     ├── components/
-    │   ├── SkiLine.jsx / .css       # Procedural orange ski trace down <main>
-    │   ├── AltitudeMeter.jsx / .css # Right-edge elevation HUD (2847 m → 0 m)
+    │   ├── SkiLine.jsx / .css       # Procedural playful orange ski trace + run reroll
+    │   ├── AltitudeMeter.jsx / .css # Right-edge elevation HUD (2847 m → 0 m) + RUN 01 ⟳ trigger
     │   ├── MotionBlurDefs.jsx       # Velocity-driven SVG directional blur filters
-    │   ├── DitherImage.jsx / .css   # Canvas Floyd-Steinberg / Bayer pixel dither
-    │   ├── ZinePortrait.jsx / .css  # Two-layer ski-gear -> face cutout reveal
+    │   ├── ZinePortrait.jsx / .css  # Two-layer ski-gear -> summit reveal portrait
     │   ├── ZineBarcode.jsx / .css   # Deterministic catalog barcode SVG strip
+    │   ├── ExperienceAccordion.jsx / .css # Interactive track-record accordion on /about
     │   ├── CustomCursor.jsx / .css  # Yellow circle cursor + subtle sticky button morph
-    │   ├── ProjectCard.jsx / .css   # Dithered/cobalt release poster card
+    │   ├── ProjectCard.jsx / .css   # Full-color release poster card with rack-focus hover
     │   ├── ProjectModal.jsx / .css  # Full project detail viewer + catalog spec
     │   └── ContactDrawer.jsx / .css # Persistent top-right contact pill + slide-over drawer
     └── sections/
         ├── Nav.jsx / .css           # Minimal fixed header with dark-section inversion
         ├── Hero.jsx / .css          # 12-col poster hero, dynamic name sizing, streak intro
         ├── Projects.jsx / .css      # (02) Selected Work asymmetric 3-drop poster grid
-        ├── About.jsx / .css         # (03) Scrubbed word-reveal story + interactive zine portrait
+        ├── About.jsx / .css         # (03) Scrubbed word-reveal story + Birg/Schilthorn poster
         └── Contact.jsx / .css       # (04) Night Run dark finale + copy email + finish line
 ```
