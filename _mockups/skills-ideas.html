@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skills section: mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Chewy&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Throwaway mockups for the About page, chapter 03. Not part of the app. */
+  :root {
+    --ink: #0c0c0b; --cream: #f1ebe0;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: Poppins, system-ui, sans-serif; padding: 4rem clamp(1rem, 5vw, 5rem) 6rem; }
+  .page-title { font-family: Chewy; font-weight: 400; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; }
+  .page-sub { max-width: 46rem; margin: 0.8rem 0 3.5rem; opacity: 0.7; }
+
+  .idea { margin-bottom: 4.5rem; }
+  .idea__head { display: flex; align-items: baseline; gap: 0.9rem; margin-bottom: 0.4rem; }
+  .idea__num { font-family: Chewy; font-size: 1.6rem; }
+  .idea__name { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+  .idea__tag { font-size: 0.75rem; font-weight: 500; border: 1px solid var(--ink); border-radius: 3px; padding: 0.1rem 0.5rem; }
+  .idea__note { opacity: 0.65; font-size: 0.92rem; margin-bottom: 1rem; max-width: 52rem; }
+
+  /* The ink stage: same look as chapter 03 */
+  .stage { position: relative; overflow: hidden; aspect-ratio: 16 / 8.2; min-height: 420px; border-radius: 6px; background: var(--ink); color: var(--cream); display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 3rem; padding: clamp(1.5rem, 4vw, 4rem); }
+  .stage::before { content: ''; position: absolute; inset: 0; opacity: 0.09; background-image: var(--grain); background-size: 180px; pointer-events: none; }
+  .stage > * { position: relative; }
+  .stage--stack { grid-template-columns: 1fr; align-content: center; gap: 2rem; }
+  .stage--tall { aspect-ratio: auto; }
+
+  .make__title { font-size: clamp(2rem, 3.6vw, 3.6rem); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
+  .make__accent { font-family: Chewy; font-weight: 400; font-size: 1.12em; letter-spacing: 0.005em; display: inline-block; transform: rotate(-3deg); }
+  .make__sub { margin-top: 1.1rem; max-width: 26rem; font-size: 0.95rem; opacity: 0.7; }
+
+  .logo { width: 22px; height: 22px; fill: currentColor; flex: none; }
+
+  /* ---------- 1: snap into the wireframe ---------- */
+  .wf { position: relative; aspect-ratio: 4 / 3; border: 1.5px dashed rgb(241 235 224 / 0.25); border-radius: 8px; padding: 6%; display: grid; grid-template-rows: auto 1fr; gap: 8%; }
+  .wf__nav { display: flex; justify-content: space-between; align-items: center; border: 1.5px solid var(--cream); border-radius: 6px; padding: 0.6rem 0.9rem; }
+  .wf__nav b { width: 22px; height: 22px; border-radius: 4px; background: var(--cream); }
+  .wf__nav span { display: flex; gap: 0.5rem; }
+  .wf__nav span i { width: 34px; height: 6px; border-radius: 3px; background: rgb(241 235 224 / 0.45); }
+  .wf__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; }
+  .wf__card { border: 1.5px solid var(--cream); border-radius: 6px; padding: 0.8rem; display: flex; flex-direction: column; justify-content: space-between; }
+  .wf__logos { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .wf__logos .logo { width: 26px; height: 26px; }
+  .wf__label { font-size: 0.78rem; font-weight: 600; }
+  .wf__label small { display: block; font-weight: 400; opacity: 0.6; font-size: 0.7rem; }
+  .wf .snap { animation: snap 5.5s var(--ease-out) infinite; }
+  .wf .late { animation: late 5.5s ease infinite; }
+  @keyframes snap {
+    0%, 12% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+    42%, 88% { transform: none; }
+    100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  }
+  @keyframes late { 0%, 45% { opacity: 0; transform: translateY(6px); } 55%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
+
+  /* ---------- 2: trail-map ratings ---------- */
+  .map { border: 1.5px solid var(--cream); border-radius: 8px; padding: 1.4rem 1.6rem; display: grid; gap: 1rem; }
+  .map__title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgb(241 235 224 / 0.25); padding-bottom: 0.7rem; }
+  .map__title b { font-family: Chewy; font-weight: 400; font-size: 1.6rem; }
+  .map__title span { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.55; }
+  .run { display: grid; grid-template-columns: 3.2rem 8.5rem 1fr; align-items: center; gap: 0.8rem; }
+  .run__sym { display: flex; gap: 3px; align-items: center; }
+  .sym { width: 15px; height: 15px; background: var(--cream); }
+  .sym--circle { border-radius: 50%; }
+  .sym--diamond { transform: rotate(45deg) scale(0.85); }
+  .run__name { font-weight: 600; font-size: 0.9rem; line-height: 1.15; }
+  .run__name small { display: block; font-weight: 400; font-size: 0.72rem; opacity: 0.55; }
+  .run__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chip { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; border: 1px solid rgb(241 235 224 / 0.35); border-radius: 3px; padding: 0.2rem 0.5rem 0.2rem 0.35rem; }
+  .chip .logo { width: 14px; height: 14px; }
+  .hand { font-family: Caveat; font-size: 1.25rem; transform: rotate(-4deg); display: inline-block; opacity: 0.85; }
+
+  /* ---------- 3: ski passes ---------- */
+  .passes { position: relative; height: 330px; perspective: 900px; }
+  .pass { position: absolute; left: 50%; top: 50%; width: 330px; height: 210px; margin: -105px 0 0 -165px; background: var(--cream); color: var(--ink); border-radius: 10px; padding: 1rem 1.1rem; display: grid; grid-template-rows: auto 1fr auto; box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); transition: transform 0.8s var(--ease-out), opacity 0.8s; }
+  .pass::after { content: ''; position: absolute; top: 0.7rem; right: 0.9rem; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+  .pass__top { display: flex; gap: 0.6rem; align-items: baseline; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+  .pass__group { font-family: Chewy; font-size: 2rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1; margin-top: 0.3rem; }
+  .pass__logos { display: flex; flex-wrap: wrap; gap: 0.6rem; align-content: center; }
+  .pass__bottom { display: flex; justify-content: space-between; align-items: end; font-size: 0.68rem; }
+  .barcode { width: 120px; height: 30px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); }
+
+  /* ---------- 4: logo loop ---------- */
+  .loop { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); border-top: 1px solid rgb(241 235 224 / 0.2); border-bottom: 1px solid rgb(241 235 224 / 0.2); padding: 1.3rem 0; }
+  .loop__track { display: flex; gap: 3.2rem; width: max-content; animation: loop 32s linear infinite; }
+  .loop:hover .loop__track { animation-play-state: paused; }
+  .loop__item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; font-weight: 500; white-space: nowrap; transition: transform 0.3s var(--ease-out); }
+  .loop__item .logo { width: 28px; height: 28px; }
+  @keyframes loop { to { transform: translateX(-50%); } }
+
+  /* ---------- 5: falling skills ---------- */
+  .fall { position: relative; height: 300px; border-bottom: 2px solid var(--cream); }
+  .word { position: absolute; left: 0; top: 0; padding: 0.35rem 0.8rem; border-radius: 4px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 0.95rem; white-space: nowrap; transition: transform 1.1s cubic-bezier(0.5, 0, 0.75, 0); }
+  .fall.is-tidy .word { transition: transform 0.9s var(--ease-out); }
+</style>
+</head>
+<body>
+  <h1 class="page-title">What's in the bag.</h1>
+  <p class="page-sub">Five ways to show your skills and tools in chapter 03 (the black "I build apps that look clean" screen). The logos are your real ones from toolIcons.js. Hover the logo strip to pause it.</p>
+
+  <!-- 1 -->
+  <section class="idea">
+    <div class="idea__head"><span class="idea__num">01</span><h2 class="idea__name">Tools snap into the wireframe</h2><span class="idea__tag">my pick</span></div>
+    <p class="idea__note">Logos float in messy with the wireframe pieces, then click onto the grid as you scroll. Group labels appear once everything has landed. Here it loops; on the site it would be driven by your scroll.</p>
+    <div class="stage">
+      <div>
+        <h3 class="make__title">I build apps<br />that look <span class="make__accent">clean</span><br />and feel right.</h3>
+        <p class="make__sub">Full-stack apprentice at Swiss Post. I care about the details nobody notices.</p>
+      </div>
+      <div class="wf">
+        <div class="wf__nav snap" style="--x:-30px;--y:-40px;--r:-9deg"><b></b><span><i></i><i></i><i></i></span></div>
+        <div class="wf__cards">
+          <div class="wf__card snap" style="--x:-50px;--y:40px;--r:12deg"><div class="wf__logos" data-logos="React,Angular,HTML,CSS,TypeScript"></div><div class="wf__label late">Frontend<small>what you see</small></div></div>
+          <div class="wf__card snap" style="--x:20px;--y:-30px;--r:-7deg"><div class="wf__logos" data-logos="Java,SpringBoot,Node.js,MySQL,Docker"></div><div class="wf__label late">Backend<small>what makes it work</small></div></div>
+          <div class="wf__card snap" style="--x:60px;--y:50px;--r:15deg"><div class="wf__logos" data-logos="Git,GitHub,Figma,Azure,Unity"></div><div class="wf__label late">Tools<small>what I reach for</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="idea">
+    <div class="idea__head"><span class="idea__num">02</span><h2 class="idea__name">Trail-map ratings</h2></div>
+    <p class="idea__note">Skills rated like ski runs. The levels below are guesses; you'd set your own.</p>
+    <div class="stage stage--tall">
+      <div>
+        <h3 class="make__title">I build apps<br />that look <span class="make__accent">clean</span><br />and feel right.</h3>
+        <p class="make__sub"><span class="hand">how comfy I am on each run ↘</span></p>
+      </div>
+      <div class="map">
+        <div class="map__title"><b>Piste map</b><span>Joelz · Bern</span></div>
+        <div class="run"><span class="run__sym"><i class="sym sym--circle"></i></span><span class="run__name">Cruising<small>do it half asleep</small></span><span class="run__chips" data-chips="HTML,CSS,Git,GitHub,Figma"></span></div>
+        <div class="run"><span class="run__sym"><i class="sym"></i></span><span class="run__name">Solid<small>daily at Swiss Post</small></span><span class="run__chips" data-chips="JavaScript,React,Angular,Java,SpringBoot"></span></div>
+        <div class="run"><span class="run__sym"><i class="sym sym--diamond"></i></span><span class="run__name">Black run<small>fast, a bit wobbly</small></span><span class="run__chips" data-chips="TypeScript,Node.js,MySQL,Docker,C#"></span></div>
+        <div class="run"><span class="run__sym"><i class="sym sym--diamond"></i><i class="sym sym--diamond"></i></span><span class="run__name">Sending it<small>still learning</small></span><span class="run__chips" data-chips="AWS,Azure,Python,Unity"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="idea">
+    <div class="idea__head"><span class="idea__num">03</span><h2 class="idea__name">Ski-pass cards</h2><span class="idea__tag">React Bits: Card Swap</span></div>
+    <p class="idea__note">One lift pass per group, cycling to the back of the stack.</p>
+    <div class="stage">
+      <div>
+        <h3 class="make__title">I build apps<br />that look <span class="make__accent">clean</span><br />and feel right.</h3>
+        <p class="make__sub">Full-stack apprentice at Swiss Post. I care about the details nobody notices.</p>
+      </div>
+      <div class="passes" id="passes"></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="idea">
+    <div class="idea__head"><span class="idea__num">04</span><h2 class="idea__name">Logo strip</h2><span class="idea__tag">React Bits: Logo Loop + Magnet</span></div>
+    <p class="idea__note">A quiet ticker under the headline. Pauses on hover; each logo leans toward the pointer.</p>
+    <div class="stage stage--stack">
+      <div>
+        <h3 class="make__title">I build apps that look <span class="make__accent">clean</span> and feel right.</h3>
+        <p class="make__sub">Full-stack apprentice at Swiss Post. I care about the details nobody notices.</p>
+      </div>
+      <div class="loop"><div class="loop__track" id="loop"></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="idea">
+    <div class="idea__head"><span class="idea__num">05</span><h2 class="idea__name">Falling skills</h2><span class="idea__tag">React Bits: Falling Text</span></div>
+    <p class="idea__note">Skills drop into a messy pile, then tidy into a row ("clean"). On the site the pile would be draggable.</p>
+    <div class="stage stage--stack">
+      <h3 class="make__title">I build apps that look <span class="make__accent">clean</span> and feel right.</h3>
+      <div class="fall" id="fall"></div>
+    </div>
+  </section>
+
+<script type="module">
+  import { TOOL_ICON_DATA } from '/src/data/toolIcons.js'
+
+  // Icon keys in toolIcons.js have spaces; accept both spellings
+  const find = (name) =>
+    TOOL_ICON_DATA[name] ||
+    Object.entries(TOOL_ICON_DATA).find(([k]) => k.replace(/\s/g, '') === name.replace(/\s/g, ''))?.[1]
+  const label = (name) =>
+    Object.keys(TOOL_ICON_DATA).find((k) => k.replace(/\s/g, '') === name.replace(/\s/g, '')) || name
+  const svg = (name) => {
+    const d = find(name)
+    if (!d) return ''
+    return `<svg class="logo" viewBox="${d.viewBox}" aria-label="${label(name)}">${d.paths.map((p) => `<path d="${p}"/>`).join('')}</svg>`
+  }
+
+  document.querySelectorAll('[data-logos]').forEach((el) => {
+    el.innerHTML = el.dataset.logos.split(',').map(svg).join('')
+  })
+  document.querySelectorAll('[data-chips]').forEach((el) => {
+    el.innerHTML = el.dataset.chips.split(',').map((n) => `<span class="chip">${svg(n)}${label(n)}</span>`).join('')
+  })
+
+  // 3: ski passes, front card goes to the back every 2.4s
+  const PASSES = [
+    { group: 'Frontend', logos: ['React', 'Angular', 'TypeScript', 'HTML', 'CSS'] },
+    { group: 'Backend', logos: ['Java', 'SpringBoot', 'Node.js', 'MySQL', 'Docker'] },
+    { group: 'Tools', logos: ['Git', 'GitHub', 'Figma', 'Unity', 'Azure'] },
+  ]
+  const passes = document.getElementById('passes')
+  const cards = PASSES.map((p, i) => {
+    const el = document.createElement('div')
+    el.className = 'pass'
+    el.innerHTML = `<div><div class="pass__top">Season pass · No. 0${i + 1}</div><div class="pass__group">${p.group}</div></div>
+      <div class="pass__logos">${p.logos.map(svg).join('')}</div>
+      <div class="pass__bottom"><span>Valid 2025 – now<br/><b>Joel Godinez</b></span><i class="barcode"></i></div>`
+    passes.appendChild(el)
+    return el
+  })
+  let order = cards.map((_, i) => i)
+  const layout = () =>
+    order.forEach((ci, pos) => {
+      const c = cards[ci]
+      c.style.zIndex = 10 - pos
+      c.style.transform = `translate(${pos * 26}px, ${-pos * 22}px) rotate(${pos * 3 - 2}deg) scale(${1 - pos * 0.05})`
+      c.style.opacity = 1 - pos * 0.15
+    })
+  layout()
+  setInterval(() => { order.push(order.shift()); layout() }, 2400)
+
+  // 4: logo loop (two copies for a seamless wrap) + magnet
+  const LOOP = ['React', 'Angular', 'TypeScript', 'JavaScript', 'Java', 'SpringBoot', 'Node.js', 'Docker', 'MySQL', 'AWS', 'Azure', 'Git', 'Figma', 'Unity', 'Python', 'C#']
+  const row = LOOP.map((n) => `<span class="loop__item">${svg(n)}${label(n)}</span>`).join('')
+  const loop = document.getElementById('loop')
+  loop.innerHTML = row + row
+  window.addEventListener('pointermove', (e) => {
+    loop.querySelectorAll('.loop__item').forEach((it) => {
+      const r = it.getBoundingClientRect()
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2)
+      const near = Math.hypot(dx, dy) < 110
+      it.style.transform = near ? `translate(${dx * 0.25}px, ${dy * 0.25}px)` : ''
+    })
+  })
+
+  // 5: falling skills, pile <-> tidy row
+  const WORDS = ['React', 'Angular', 'TypeScript', 'Java', 'Spring Boot', 'Node.js', 'Docker', 'MySQL', 'Figma', 'Git', 'Unity', 'Azure']
+  const fall = document.getElementById('fall')
+  const words = WORDS.map((w) => {
+    const el = document.createElement('span')
+    el.className = 'word'
+    el.textContent = w
+    fall.appendChild(el)
+    return el
+  })
+  let tidy = false
+  const place = () => {
+    const W = fall.clientWidth, H = fall.clientHeight
+    if (!tidy) {
+      // start above the stage, then drop into a pile
+      words.forEach((el) => { el.style.transition = 'none'; el.style.transform = `translate(${Math.random() * (W - 120)}px, -260px) rotate(${Math.random() * 40 - 20}deg)` })
+      fall.offsetHeight
+      words.forEach((el, i) => {
+        el.style.transition = ''
+        const x = W * 0.15 + Math.random() * W * 0.6
+        const y = H - el.offsetHeight - (i % 3) * 30 - Math.random() * 20
+        el.style.transitionDelay = `${i * 60}ms`
+        el.style.transform = `translate(${x}px, ${y}px) rotate(${Math.random() * 60 - 30}deg)`
+      })
+      fall.classList.remove('is-tidy')
+    } else {
+      fall.classList.add('is-tidy')
+      let x = 0, y = H - 2 * 46
+      words.forEach((el, i) => {
+        if (x + el.offsetWidth > W) { x = 0; y += 46 }
+        el.style.transitionDelay = `${i * 30}ms`
+        el.style.transform = `translate(${x}px, ${y}px) rotate(0deg)`
+        x += el.offsetWidth + 10
+      })
+    }
+  }
+  place()
+  setInterval(() => { tidy = !tidy; place() }, 3200)
+</script>
+</body>
+</html>

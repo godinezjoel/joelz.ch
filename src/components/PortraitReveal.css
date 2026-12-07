@@ -1,0 +1,61 @@
+/* Spray-to-reveal portrait: colour photo under an ink stipple cover */
+.portrait {
+  position: relative;
+  width: 100%;
+  margin: 0;
+}
+
+.portrait__photo,
+.portrait__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+}
+
+/* hidden until the cover is painted, so the photo never flashes first */
+.portrait__photo {
+  object-fit: cover;
+  visibility: hidden;
+  user-select: none;
+  -webkit-user-drag: none;
+  box-shadow: 0 20px 44px -16px rgb(12 12 11 / 0.24);
+  filter: contrast(1.03);
+}
+.portrait.is-ready .portrait__photo,
+.portrait.is-revealed .portrait__photo {
+  visibility: visible;
+}
+
+.portrait__cover {
+  image-rendering: pixelated;
+  cursor: crosshair;
+  transition: opacity 1.2s var(--ease-out);
+}
+.portrait.is-revealed .portrait__cover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.portrait__hint {
+  position: absolute;
+  left: 50%;
+  bottom: -2.25rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  font-weight: 500;
+  color: var(--text);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+.portrait__hint.is-hidden,
+.portrait.is-revealed .portrait__hint {
+  opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .portrait__hint { display: none; }
+}

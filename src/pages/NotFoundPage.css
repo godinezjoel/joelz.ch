@@ -1,0 +1,120 @@
+/* ==========================================================
+   404 Page: playful spring-physics digits + ink portal home
+   ========================================================== */
+
+.notfound {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--gutter) * 2 + 4rem) var(--gutter) clamp(3rem, 7vh, 5rem);
+  color: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Whisper-subtle hacker matrix layer behind the grain & 404 */
+.notfound__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 44rem;
+  width: 100%;
+  gap: clamp(1.25rem, 3vh, 2rem);
+}
+
+/* Path badge ----------------------------------------------- */
+.notfound__code {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.notfound__path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius);
+  background: rgb(12 12 11 / 0.07);
+  color: var(--ink);
+  max-width: min(85vw, 32ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Giant interactive 404 digits ----------------------------- */
+.notfound__digits {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.15rem, 1vw, 0.75rem);
+  padding: 0.25em 0.4em;
+  margin: -0.25em -0.4em;
+  user-select: none;
+}
+
+.notfound__digit {
+  display: inline-block;
+  font-family: var(--font-statement);
+  font-weight: 400;
+  font-size: clamp(7.5rem, 27vw, 23rem);
+  line-height: 0.85;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.notfound__digit:active {
+  cursor: grabbing;
+}
+
+/* Copy + actions ------------------------------------------- */
+.notfound__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.notfound__title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.notfound__sub {
+  max-width: 48ch;
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.notfound__stage {
+  display: inline-flex;
+}
+
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.notfound__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}

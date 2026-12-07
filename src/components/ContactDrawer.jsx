@@ -1,457 +1,514 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { gsap, ScrollTrigger, lenis, prefersReducedMotion } from '../lib/smoothScroll.js'
-import { site } from '../content.js'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { gsap } from 'gsap'
+import { site } from '../site.js'
 import Turnstile from './Turnstile.jsx'
+import FoldText from './reactbits/FoldText.jsx'
+import AnimatedContent from './reactbits/AnimatedContent.jsx'
+import JellyRadio from './reactbits/JellyRadio.jsx'
+import Magnet from './reactbits/Magnet.jsx'
+import Button, { BUTTON_MAGNET } from './ui/Button.jsx'
+import TextLink from './ui/TextLink.jsx'
+import StatusMark from './reactbits/StatusMark.jsx'
+import ClickSpark from './reactbits/ClickSpark.jsx'
+import SwipeToast from './reactbits/SwipeToast.jsx'
+import { lockScroll } from '../lib/smoothScroll.js'
 import './ContactDrawer.css'
+
+const TOPICS = ['Website', 'Web app', 'Job offer', 'Just saying hi']
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // Cloudflare's official always-pass test key is used in dev when no key is configured.
 const TURNSTILE_SITE_KEY =
   import.meta.env.VITE_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '')
-const CONTACT_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || 'http://localhost:8787'
+const CONTACT_ENDPOINT =
+  import.meta.env.VITE_CONTACT_ENDPOINT || (import.meta.env.DEV ? 'http://localhost:8787' : '')
 
-/** Always-visible top-right Contact button with smooth mail icon + slide-over drawer. */
-export default function ContactDrawer() {
-  const { pathname } = useLocation()
-  const [open, setOpen] = useState(false)
-  const [isDark, setIsDark] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '', line: '', message: '' })
+const EMPTY = { name: '', email: '', topic: '', message: '' }
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([tabindex="-1"]), textarea, iframe'
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Slide-over contact form. Mounted while `open` (or while closing), animates
+ * in from the right as one piece (content locked to the sheet), and sends
+ * through the Cloudflare Worker (Turnstile-verified, mailed via Resend).
+ */
+export default function ContactDrawer({ open, onClose }) {
+  const [mounted, setMounted] = useState(open)
+  const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
-  const [sent, setSent] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [token, setToken] = useState('')
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [submitError, setSubmitError] = useState('')
+  const [sentToastOpen, setSentToastOpen] = useState(false)
+  const [sentToastKey, setSentToastKey] = useState(0)
   const [honeypot, setHoneypot] = useState('')
-  const turnstileRef = useRef(null)
 
-  const triggerRef = useRef(null)
+  const rootRef = useRef(null)
   const backdropRef = useRef(null)
   const panelRef = useRef(null)
-  const nameInputRef = useRef(null)
+  const nameRef = useRef(null)
+  const turnstileRef = useRef(null)
+  const returnFocusRef = useRef(null)
+  const tlRef = useRef(null)
 
-  // Match dark #contact background contrast for the fixed top-right trigger
-  useEffect(() => {
-    setIsDark(false)
-    const contact = document.getElementById('contact')
-    if (!contact) return
-    const st = ScrollTrigger.create({
-      trigger: contact,
-      start: 'top top+=32',
-      end: 'bottom top+=32',
-      onToggle: (self) => setIsDark(self.isActive),
-    })
-    return () => st.kill()
-  }, [pathname])
+  if (open && !mounted) setMounted(true)
 
-  // Allow any CTA button across routes to open the contact drawer
-  useEffect(() => {
-    const onOpen = () => setOpen(true)
-    window.addEventListener('joelz:open-contact', onOpen)
-    return () => window.removeEventListener('joelz:open-contact', onOpen)
-  }, [])
+  // ---- open / close animation ------------------------------------------------
+  useLayoutEffect(() => {
+    if (!mounted) return
+    const panel = panelRef.current
+    const backdrop = backdropRef.current
+    tlRef.current?.kill()
 
-  // Lock scroll, animate drawer in, handle Escape & focus
-  useEffect(() => {
-    if (!open) return
-
-    lenis?.stop()
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    const focusTimer = setTimeout(() => {
-      nameInputRef.current?.focus({ preventScroll: true })
-    }, 80)
-
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') handleClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-
-    let ctx
-    if (!prefersReducedMotion() && backdropRef.current && panelRef.current) {
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          backdropRef.current,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.35, ease: 'power2.out' }
-        )
-        gsap.fromTo(
-          panelRef.current,
-          { xPercent: 100 },
-          { xPercent: 0, duration: 0.55, ease: 'expo.out' }
-        )
-      })
+    if (open) {
+      returnFocusRef.current = document.activeElement
+      if (reducedMotion()) {
+        gsap.set([backdrop, panel], { clearProps: 'all' })
+      } else {
+        tlRef.current = gsap
+          .timeline()
+          .fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.32, ease: 'power2.out' }, 0)
+          .fromTo(
+            panel,
+            { x: 48, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.42, ease: 'power3.out' },
+            0
+          )
+      }
+      const t = setTimeout(() => nameRef.current?.focus({ preventScroll: true }), reducedMotion() ? 0 : 220)
+      return () => clearTimeout(t)
     }
 
+    // closing
+    const done = () => {
+      setMounted(false)
+      returnFocusRef.current?.focus?.({ preventScroll: true })
+    }
+    if (reducedMotion()) {
+      done()
+      return
+    }
+    tlRef.current = gsap
+      .timeline({ onComplete: done })
+      .to(panel, { x: 36, autoAlpha: 0, duration: 0.26, ease: 'power2.in' }, 0)
+      .to(backdrop, { autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, 0.04)
+  }, [open, mounted])
+
+  // ---- scroll lock, Escape, focus trap ---------------------------------------
+  useEffect(() => {
+    if (!mounted) return
+    const html = document.documentElement
+    const scrollbar = window.innerWidth - html.clientWidth
+    const prev = { overflow: html.style.overflow, pad: html.style.paddingRight }
+    html.style.overflow = 'hidden'
+    lockScroll(true)
+    if (scrollbar > 0) html.style.paddingRight = `${scrollbar}px`
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const nodes = [...rootRef.current.querySelectorAll(FOCUSABLE)].filter((n) => n.offsetParent !== null)
+      if (!nodes.length) return
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
     return () => {
-      clearTimeout(focusTimer)
-      ctx?.revert()
-      window.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = prevOverflow
-      lenis?.start()
+      window.removeEventListener('keydown', onKey)
+      html.style.overflow = prev.overflow
+      lockScroll(false)
+      html.style.paddingRight = prev.pad
     }
-  }, [open])
+  }, [mounted, onClose])
 
-  const handleClose = () => {
-    if (!prefersReducedMotion() && backdropRef.current && panelRef.current) {
-      gsap.to(backdropRef.current, { opacity: 0, duration: 0.25, ease: 'power2.in' })
-      gsap.to(panelRef.current, {
-        xPercent: 100,
-        duration: 0.35,
-        ease: 'power3.in',
-        onComplete: () => {
-          setOpen(false)
-          triggerRef.current?.focus({ preventScroll: true })
-        },
-      })
-    } else {
-      setOpen(false)
-      triggerRef.current?.focus({ preventScroll: true })
-    }
-  }
+  useEffect(() => () => tlRef.current?.kill(), [])
+
+  // ---- form ------------------------------------------------------------------
+  const clearError = (key) =>
+    setErrors((prev) => {
+      if (!prev[key]) return prev
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
 
   const updateField = (key) => (e) => {
-    const value = e.target.value
-    setForm((prev) => ({ ...prev, [key]: value }))
-    if (errors[key]) {
-      setErrors((prev) => {
-        const next = { ...prev }
-        delete next[key]
-        return next
-      })
-    }
-    if (sent) setSent(false)
+    setForm((prev) => ({ ...prev, [key]: e.target.value }))
+    clearError(key)
+    if (status === 'sent' || status === 'error') setStatus('idle')
   }
 
   const validate = () => {
     const next = {}
-    if (!form.name.trim()) next.name = 'Please enter your name.'
-    if (!form.email.trim()) {
-      next.email = 'Please enter your email.'
-    } else if (!EMAIL_RE.test(form.email.trim())) {
-      next.email = 'Please enter a valid email address.'
-    }
-    if (!form.message.trim()) next.message = 'Please write a short message.'
+    if (!form.name.trim()) next.name = 'Enter your name.'
+    if (!form.email.trim()) next.email = 'Enter your email.'
+    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'That email doesn’t look right.'
+    if (!form.message.trim()) next.message = 'Write a short message.'
+    if (!token) next.captcha = 'Wait for the spam check to finish.'
     setErrors(next)
+    const firstBad = ['name', 'email', 'message'].find((k) => next[k])
+    if (firstBad) rootRef.current.querySelector(`#cd-${firstBad}`)?.focus()
     return Object.keys(next).length === 0
-  }
-
-  const buildMessageBody = () => {
-    const lines = [
-      `Name: ${form.name.trim()}`,
-      `Email: ${form.email.trim()}`,
-      form.line.trim() ? `Line / Project: ${form.line.trim()}` : null,
-      '',
-      form.message.trim(),
-    ].filter((l) => l !== null)
-    return lines.join('\n')
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (status === 'sending') return
-    if (!validate()) return
-    if (!token) {
-      setErrors((prev) => ({ ...prev, captcha: 'Please complete the verification.' }))
-      return
-    }
+    if (status === 'sending' || !validate()) return
 
     setStatus('sending')
     setSubmitError('')
     try {
+      if (!CONTACT_ENDPOINT) throw new Error('offline')
       const res = await fetch(CONTACT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
-          line: form.line.trim(),
+          line: form.topic.trim(),
           message: form.message.trim(),
           website: honeypot,
           token,
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong.')
+      if (!res.ok || !data.ok) throw new Error(data.error || 'offline')
       setStatus('sent')
-      setSent(true)
-      setForm({ name: '', email: '', line: '', message: '' })
+      setSentToastKey((k) => k + 1)
+      setSentToastOpen(true)
+      setForm(EMPTY)
     } catch (err) {
       setStatus('error')
-      setSubmitError(err.message || 'Something went wrong.')
+      setSubmitError(
+        err.message && err.message !== 'offline' && !(err instanceof TypeError)
+          ? err.message
+          : 'Couldn’t send right now.'
+      )
     } finally {
       turnstileRef.current?.reset()
     }
   }
 
-  const copyDraft = async () => {
-    try {
-      await navigator.clipboard.writeText(buildMessageBody())
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2200)
-    } catch {
-      // Clipboard blocked — mailto already handles sending
-    }
+  // Opens the visitor's mail app with what they already typed.
+  const mailtoHref = () => {
+    const body = [form.message.trim(), '', form.name.trim()].join('\n').trim()
+    const subject = form.topic.trim() || 'Hello from joelz.ch'
+    return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  }
+
+
+
+
+  if (!mounted) {
+    return sentToastOpen && typeof document !== 'undefined'
+      ? createPortal(
+          <SwipeToast
+            key={sentToastKey}
+            open={sentToastOpen}
+            onClose={() => setSentToastOpen(false)}
+            title="Message sent"
+            description="I’ll get back to you within one or two days."
+            background="#0c0c0b"
+            color="#f1ebe0"
+            fuseColor="rgb(241 235 224 / 0.55)"
+            width={340}
+            radius={3}
+            duration={4200}
+            closeButton
+          />,
+          document.body
+        )
+      : null
   }
 
   return (
     <>
-      {!open && (
-        <button
-          ref={triggerRef}
-          type="button"
-          className={`btn btn--sm cdrawer-trigger${isDark ? ' btn--on-dark is-dark' : ''}`}
-          onClick={() => setOpen(true)}
-          aria-label={`Open contact form. ${site.status}`}
-          aria-expanded={open}
-        >
-          <span className="cdrawer-trigger__status" aria-hidden="true">
-            <span className="cdrawer-trigger__dot" />
+    <div
+      ref={rootRef}
+      id="contact-dialog"
+      className="cdrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cdrawer-title"
+    >
+      <div ref={backdropRef} className="cdrawer__backdrop" onClick={onClose} aria-hidden="true" />
+
+      <aside ref={panelRef} className="cdrawer__panel">
+        <header className="cdrawer__head">
+          <p className="cdrawer__status">
+            <span className="cdrawer__dot" aria-hidden="true" />
             {site.status}
-          </span>
-          <svg
-            className="cdrawer-trigger__icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
-            <path className="cdrawer-trigger__flap" d="M3.5 6.5L12 13l8.5-6.5" />
-          </svg>
-          <span>Contact</span>
-        </button>
-      )}
+          </p>
+          <Magnet padding={28} magnetStrength={3.5} maxOffset={6}>
+            <button type="button" className="cdrawer__close" onClick={onClose} aria-label="Close contact form">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M2 2l10 10M12 2L2 12" />
+              </svg>
+            </button>
+          </Magnet>
+        </header>
 
-      {open && (
-        <div
-          className="cdrawer"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cdrawer-title"
-        >
-          <div
-            ref={backdropRef}
-            className="cdrawer__backdrop"
-            onClick={handleClose}
-            aria-hidden="true"
-          />
-
-          <aside ref={panelRef} className="cdrawer__panel">
-            <header className="cdrawer__head">
-              <p className="cdrawer__status mono">
-                <span className="cdrawer__dot" aria-hidden="true" />
-                <span>Usually replies within 1&ndash;2 days</span>
+        <div className="cdrawer__main">
+          <div className="cdrawer__intro">
+            <h2 id="cdrawer-title" className="cdrawer__title" aria-label="Let’s talk.">
+              <FoldText
+                text="Let’s talk."
+                foldStyle="paper"
+                splitBy="char"
+                hinge="top"
+                duration={0.55}
+                delay={0.14}
+                stagger={0.03}
+                fontSize="inherit"
+                fontWeight="inherit"
+                color="inherit"
+              />
+            </h2>
+            <AnimatedContent trigger="mount" distance={12} duration={0.48} delay={0.18}>
+              <p className="cdrawer__sub">
+                A project, a job offer or just a question? Write me a few lines and I&rsquo;ll get back to you
+                within one or two days.
               </p>
+            </AnimatedContent>
+          </div>
 
-              <button
-                type="button"
-                className="btn btn--icon cdrawer__close"
-                onClick={handleClose}
-                aria-label="Close contact form"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M2 2l10 10M12 2L2 12" />
-                </svg>
-              </button>
-            </header>
+          <form className="cdrawer__form" onSubmit={handleSubmit} noValidate>
+            {/* spam honeypot: real people never see or fill this */}
+            <div className="cdrawer__hp" aria-hidden="true">
+              <label htmlFor="cd-website">Website</label>
+              <input
+                id="cd-website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
 
-            <div className="cdrawer__main">
-              <div className="cdrawer__intro">
-                <h2 id="cdrawer-title" className="cdrawer__title">
-                  Draw your line.
-                </h2>
-                <p className="cdrawer__sub">
-                  A project, a job offer or just a question? Write me a few lines and I&rsquo;ll get back to you.
-                </p>
-              </div>
-
-              <form className="cdrawer__form" onSubmit={handleSubmit} noValidate>
-                <div className={`cdrawer__field${errors.name ? ' is-error' : ''}`}>
-                  <label htmlFor="cd-name" className="cdrawer__label mono">
-                    Your name
-                  </label>
+            <AnimatedContent
+              trigger="mount"
+              distance={16}
+              duration={0.48}
+              stagger={0.05}
+              delay={0.12}
+              className="cdrawer__form-body"
+            >
+              <div className="cdrawer__row">
+                <Field id="name" label="Your name" error={errors.name}>
                   <input
-                    ref={nameInputRef}
+                    ref={nameRef}
                     id="cd-name"
-                    name="name"
                     type="text"
                     autoComplete="name"
-                    placeholder="Jesper Tjäder"
+                    placeholder="Alex Muster"
                     value={form.name}
                     onChange={updateField('name')}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'cd-name-err' : undefined}
                   />
-                  {errors.name && (
-                    <span id="cd-name-err" className="cdrawer__err mono" role="alert">
-                      {errors.name}
-                    </span>
-                  )}
-                </div>
-
-                <div className={`cdrawer__field${errors.email ? ' is-error' : ''}`}>
-                  <label htmlFor="cd-email" className="cdrawer__label mono">
-                    Email
-                  </label>
+                </Field>
+                <Field id="email" label="Email" error={errors.email}>
                   <input
                     id="cd-email"
-                    name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="you@company.com"
+                    placeholder="alex@company.ch"
                     value={form.email}
                     onChange={updateField('email')}
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'cd-email-err' : undefined}
                   />
-                  {errors.email && (
-                    <span id="cd-email-err" className="cdrawer__err mono" role="alert">
-                      {errors.email}
-                    </span>
-                  )}
-                </div>
+                </Field>
+              </div>
 
-                <div className="cdrawer__field">
-                  <label htmlFor="cd-line" className="cdrawer__label mono">
-                    What&rsquo;s it about?
-                  </label>
-                  <input
-                    id="cd-line"
-                    name="line"
-                    type="text"
-                    placeholder="Website, web app, job offer…"
-                    value={form.line}
-                    onChange={updateField('line')}
-                  />
-                </div>
+              <Field id="topic" label="What’s it about?" optional>
+                <JellyRadio
+                  items={TOPICS}
+                  value={TOPICS.includes(form.topic) ? form.topic : ''}
+                  allowDeselect
+                  onChange={(val) => {
+                    setForm((prev) => ({ ...prev, topic: val }))
+                    if (status === 'sent' || status === 'error') setStatus('idle')
+                  }}
+                  chipColor="rgb(12 12 11 / 0.06)"
+                  activeColor="#0c0c0b"
+                  textColor="#0c0c0b"
+                  activeTextColor="#f1ebe0"
+                  size="sm"
+                  gap={6}
+                  radius={3}
+                  swell={0.12}
+                  barge={4}
+                  ariaLabel="Quick topic presets"
+                  className="cdrawer__topics"
+                />
+                <input
+                  id="cd-topic"
+                  type="text"
+                  placeholder="Website, web app, job offer…"
+                  value={form.topic}
+                  onChange={updateField('topic')}
+                />
+              </Field>
 
-                <div className={`cdrawer__field${errors.message ? ' is-error' : ''}`}>
-                  <label htmlFor="cd-message" className="cdrawer__label mono">
-                    Message
-                  </label>
-                  <textarea
-                    id="cd-message"
-                    name="message"
-                    rows={3}
-                    placeholder="Tell me a bit more"
-                    value={form.message}
-                    onChange={updateField('message')}
-                    aria-invalid={Boolean(errors.message)}
-                    aria-describedby={errors.message ? 'cd-msg-err' : undefined}
-                  />
-                  {errors.message && (
-                    <span id="cd-msg-err" className="cdrawer__err mono" role="alert">
-                      {errors.message}
-                    </span>
-                  )}
-                </div>
+              <Field id="message" label="Message" error={errors.message}>
+                <textarea
+                  id="cd-message"
+                  rows={4}
+                  placeholder="Tell me a bit more"
+                  value={form.message}
+                  onChange={updateField('message')}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'cd-message-err' : undefined}
+                />
+              </Field>
 
-                <div className="cdrawer__hp" aria-hidden="true">
-                  <label htmlFor="cd-website">Website</label>
-                  <input
-                    id="cd-website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={honeypot}
-                    onChange={(e) => setHoneypot(e.target.value)}
-                  />
-                </div>
-
-                <div className={`cdrawer__field${errors.captcha ? ' is-error' : ''}`}>
+              <div className="cdrawer__send">
+                <div className="cdrawer__captcha">
                   <Turnstile
                     ref={turnstileRef}
                     siteKey={TURNSTILE_SITE_KEY}
                     onToken={(t) => {
                       setToken(t)
-                      if (t && errors.captcha) {
-                        setErrors((prev) => {
-                          const next = { ...prev }
-                          delete next.captcha
-                          return next
-                        })
-                      }
+                      if (t) clearError('captcha')
                     }}
                   />
                   {errors.captcha && (
-                    <span className="cdrawer__err mono" role="alert">
+                    <span className="cdrawer__err" role="alert">
                       {errors.captcha}
                     </span>
                   )}
                 </div>
 
-                <div className="cdrawer__submit-row">
-                  <button type="submit" className="btn btn--solid btn--lg cdrawer__submit" disabled={status === 'sending'}>
-                    <span>{status === 'sending' ? 'Sending…' : 'Send it'}</span>
-                    <svg
-                      className="cdrawer__submit-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
+                <Magnet {...BUTTON_MAGNET} wrapperClassName="cdrawer__submit-wrap">
+                  <ClickSpark
+                    sparkColor="#0c0c0b"
+                    sparkCount={7}
+                    sparkSize={8}
+                    sparkRadius={24}
+                    shape="line"
+                    style={{ display: 'inline-block', width: '100%', height: 'auto' }}
+                  >
+                    <Button
+                      magnet={false}
+                      size="lg"
+                      type="submit"
+                      className="cdrawer__submit"
+                      disabled={status === 'sending'}
                     >
-                      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
-                      <path d="M3.5 6.5L12 13l8.5-6.5" />
-                    </svg>
-                  </button>
-
-                  {sent && (
-                    <div className="cdrawer__sent mono" role="status">
-                      <span>Thanks! Your message is on its way, I&rsquo;ll get back to you soon.</span>
-                    </div>
-                  )}
-                  {status === 'error' && (
-                    <div className="cdrawer__sent mono" role="alert">
-                      <span>{submitError}</span>
-                      <button type="button" className="cdrawer__copy mono" onClick={copyDraft}>
-                        {copied ? 'Copied ✓' : 'Copy text'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </form>
-            </div>
-
-            <footer className="cdrawer__foot">
-              <div className="cdrawer__direct">
-                <span className="cdrawer__foot-label mono">Not a fan of forms? Email me directly:</span>
-                <a className="cdrawer__mail" href={`mailto:${site.email}`}>
-                  {site.email}
-                </a>
+                      <span>
+                        {status === 'sending'
+                          ? 'Sending…'
+                          : status === 'sent'
+                            ? 'Sent'
+                            : 'Send message'}
+                      </span>
+                      {status === 'idle' ? (
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 8h10M9 4l4 4-4 4" />
+                        </svg>
+                      ) : (
+                        <StatusMark
+                          status={status === 'sending' ? 'running' : status === 'sent' ? 'done' : 'failed'}
+                          size={17}
+                          strokeWidth={1.8}
+                          color="currentColor"
+                          doneColor="currentColor"
+                          errorColor="#f1ebe0"
+                        />
+                      )}
+                    </Button>
+                  </ClickSpark>
+                </Magnet>
               </div>
+            </AnimatedContent>
 
-              <ul className="cdrawer__socials mono" aria-label="Social links">
-                {site.socials.map((s) => (
-                  <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer">
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </footer>
-          </aside>
+            {status === 'sent' && (
+              <p className="cdrawer__note is-ok" role="status">
+                Thanks, your message is on its way. I&rsquo;ll get back to you soon.
+              </p>
+            )}
+            {status === 'error' && (
+              <p className="cdrawer__note is-error" role="alert">
+                {submitError}{' '}
+                <TextLink variant="inline" href={mailtoHref()}>
+                  Send it from your mail app instead
+                </TextLink>
+              </p>
+            )}
+          </form>
         </div>
+
+        <footer className="cdrawer__foot">
+          <div className="cdrawer__direct">
+            <span className="cdrawer__foot-label">Rather write an email?</span>
+            <TextLink variant="large" className="cdrawer__mail" href={`mailto:${site.email}`}>
+              {site.email}
+            </TextLink>
+          </div>
+          <ul className="cdrawer__socials" aria-label="Social links">
+            {site.socials.map((s) => (
+              <li key={s.label}>
+                <TextLink href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </TextLink>
+              </li>
+            ))}
+          </ul>
+        </footer>
+      </aside>
+    </div>
+    {sentToastOpen &&
+      typeof document !== 'undefined' &&
+      createPortal(
+        <SwipeToast
+          key={sentToastKey}
+          open={sentToastOpen}
+          onClose={() => setSentToastOpen(false)}
+          title="Message sent"
+          description="I’ll get back to you within one or two days."
+          background="#0c0c0b"
+          color="#f1ebe0"
+          fuseColor="rgb(241 235 224 / 0.55)"
+          width={340}
+          radius={3}
+          duration={4200}
+          closeButton
+        />,
+        document.body
       )}
     </>
+  )
+}
+
+function Field({ id, label, optional, error, children }) {
+  return (
+    <div className={`cdrawer__field${error ? ' is-error' : ''}`}>
+      <label htmlFor={`cd-${id}`} className="cdrawer__label">
+        {label}
+        {optional && <span className="cdrawer__optional">Optional</span>}
+      </label>
+      {children}
+      {error && (
+        <span id={`cd-${id}-err`} className="cdrawer__err" role="alert">
+          {error}
+        </span>
+      )}
+    </div>
   )
 }

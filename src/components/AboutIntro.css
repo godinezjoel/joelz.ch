@@ -1,0 +1,55 @@
+/* ==========================================================
+   Intro statement under the hero
+   ========================================================== */
+
+.about-intro {
+  /* same inset as "Developer Portfolio" in the hero's top line */
+  --inset: clamp(1.25rem, 6vw, 7rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(6rem, 22vh, 13rem) var(--gutter) clamp(6rem, 20vh, 12rem);
+  color: var(--text);
+}
+
+.about-intro__body {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(2rem, 5vh, 3rem);
+}
+
+/* A centred statement, about 70-80% of the screen wide on desktop */
+.about-intro__text {
+  max-width: 22ch;
+  font-size: calc(var(--fs-h2) * 1.2);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.about-intro__word {
+  opacity: var(--o, 0.14);
+}
+
+/* "look and feel" in the logo's hand-drawn face */
+.about-intro__em {
+  font-family: var(--font-statement);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+/* Link: hand-drawn sketch underline, growing from where the cursor enters */
+/* Narrow screens: label sits above the statement */
+@media (max-width: 760px) {
+  .about-intro {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .about-intro__body { justify-items: start; text-align: left; }
+  .about-intro__text { max-width: none; font-size: var(--fs-h2); text-wrap: pretty; }
+}

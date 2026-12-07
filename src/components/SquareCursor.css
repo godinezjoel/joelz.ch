@@ -1,0 +1,42 @@
+/* Hide the native pointer everywhere while the square is active,
+   except in text fields where the I-beam is needed to place the caret. */
+html.has-square-cursor,
+html.has-square-cursor * {
+  cursor: none !important;
+}
+
+html.has-square-cursor input:not([type='button']):not([type='submit']):not([type='checkbox']):not([type='radio']),
+html.has-square-cursor textarea,
+html.has-square-cursor [contenteditable='true'] {
+  cursor: text !important;
+}
+
+.square-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000; /* above the route portal (3000), drawer and intro */
+  pointer-events: none;
+  mix-blend-mode: difference; /* white square → black on Linen, white on ink */
+  will-change: transform;
+}
+
+.square-cursor__box {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  /* centre on the hotspot */
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.25s var(--ease-out), opacity 0.2s;
+}
+
+.square-cursor.is-visible .square-cursor__box { transform: translate(-50%, -50%) scale(1); }
+.square-cursor.is-visible.is-hover .square-cursor__box { transform: translate(-50%, -50%) scale(2.2); }
+.square-cursor.is-visible.is-down .square-cursor__box { transform: translate(-50%, -50%) scale(0.7); }
+.square-cursor.is-visible.is-hover.is-down .square-cursor__box { transform: translate(-50%, -50%) scale(1.8); }
+.square-cursor.is-text .square-cursor__box { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .square-cursor__box { transition: opacity 0.2s; }
+}

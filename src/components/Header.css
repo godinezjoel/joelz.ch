@@ -1,0 +1,141 @@
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000; /* above the intro so the letters fly over it */
+  padding: var(--gutter);
+  pointer-events: none;
+  /* logo on the left; nav + contact grouped on the right */
+  --nav-gap: clamp(1.5rem, 3vw, 2.75rem);
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+/* Once the opening intro settles, blend with `difference` so logo, nav &
+   Contact auto-invert pixel-accurately across Linen and dark Ink bands
+   with zero scroll-lag JS and zero fuzzy text-shadow halos. */
+html:not(.intro-pending) .site-header {
+  mix-blend-mode: difference;
+}
+
+.logo { justify-self: start; }
+
+/* Navigation ----------------------------------------------- */
+.nav {
+  pointer-events: auto;
+  justify-self: end;
+}
+
+.nav__list {
+  list-style: none;
+  display: flex;
+  gap: var(--nav-gap);
+}
+
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0;
+  color: var(--text);
+}
+
+.nav__link:hover,
+.nav__link:focus-visible {
+  color: var(--accent);
+}
+
+/* Contact button (base style: ui/Button) ------------------- */
+.contact-btn-magnet {
+  pointer-events: auto;
+  justify-self: end;
+}
+
+/* "open to projects" pulse */
+.contact-btn__dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cream);
+  flex-shrink: 0;
+}
+.contact-btn__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  animation: contact-pulse 2.4s var(--ease-out) infinite;
+}
+@keyframes contact-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-btn__dot::after { animation: none; }
+}
+
+/* Difference-mode colours: #f1ebe0 on #f1ebe0 → pure #000 ink;
+   #f1ebe0 on #0c0c0b → warm Linen #e5dfd5; mathematically lossless */
+html:not(.intro-pending) .site-header .logo,
+html:not(.intro-pending) .site-header .nav__link,
+html:not(.intro-pending) .site-header .nav__link:hover,
+html:not(.intro-pending) .site-header .nav__link:focus-visible {
+  color: var(--cream);
+}
+
+html:not(.intro-pending) .site-header .contact-btn {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+html:not(.intro-pending) .site-header .contact-btn::before {
+  background: #d6cfc3;
+}
+
+html:not(.intro-pending) .site-header .contact-btn__dot,
+html:not(.intro-pending) .site-header .contact-btn__dot::after {
+  background: var(--ink);
+}
+
+/* Small screens: the nav drops to its own centred row under logo + contact */
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.25rem;
+    --nav-gap: 1.75rem;
+  }
+  .nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .nav__link { font-size: var(--fs-xs); letter-spacing: 0.04em; }
+}
+
+.logo {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-statement);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.logo__word {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.logo__char {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-out);
+}

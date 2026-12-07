@@ -1,0 +1,467 @@
+/* ==========================================================
+   About page: airy editorial layout starring the Cliff
+   ========================================================== */
+
+.about-page {
+  position: relative;
+  color: var(--ink);
+}
+
+.ab-intro {
+  position: relative;
+  isolation: isolate; /* keeps GrainTrail spray canvas behind copy and cliff */
+}
+
+.ab-accent {
+  font-family: var(--font-statement);
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0.005em;
+}
+
+/* ---------- 01: Hero + Giant Borderless Cliff ------------- */
+.ab-hero {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2.5rem, 5svh, 4rem) var(--grid-gap);
+  align-items: start;
+  padding: calc(var(--gutter) * 2 + 4.5rem) var(--gutter) clamp(4rem, 10svh, 7rem);
+  overflow-x: clip;
+}
+
+.ab-hero__copy {
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(0.5rem, 2svh, 1.5rem);
+}
+
+.ab-name {
+  margin: 0 0 clamp(2rem, 5svh, 3.5rem);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+.ab-name__mask {
+  display: inline-block;
+  overflow: clip;
+  padding: 0.1em 0.05em 0.24em;
+  margin: -0.1em -0.05em -0.24em;
+  vertical-align: baseline;
+}
+
+.ab-name__inner {
+  display: inline-block;
+}
+
+.ab-name__accent {
+  font-family: var(--font-statement);
+  font-weight: 400;
+  font-size: 1.08em;
+  line-height: 1;
+  letter-spacing: 0.005em;
+}
+
+.ab-bio {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 52ch;
+}
+
+.ab-bio__lead {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.ab-timeline-wrap {
+  margin-top: clamp(2.5rem, 6svh, 4rem);
+  max-width: 34rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.ab-jobs {
+  list-style: none;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.ab-job {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.ab-job__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.ab-job__where {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.ab-job__role {
+  font-size: var(--fs-sm);
+  color: var(--ink-subtle);
+}
+
+.ab-job__period {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-subtle);
+}
+
+.ab-job__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sage-dot);
+}
+
+/* Cliff centerpiece — borderless, tall, flush against the right edge of the screen */
+.ab-hero__cliff {
+  grid-column: 8 / 13;
+  justify-self: end;
+  margin-right: calc(var(--gutter) * -1);
+  width: min(calc(100% + var(--gutter)), 34vw, 640px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+
+.ab-cliff-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.about-poster__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 840 / 1620;
+  overflow: hidden;
+  /* Subtle eased vertical dissolve at top & bottom so the cliff melts smoothly into the Linen grain */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 0.16) 3%,
+    rgb(0 0 0 / 0.52) 7%,
+    rgb(0 0 0 / 0.88) 11%,
+    #000 15%,
+    #000 84%,
+    rgb(0 0 0 / 0.88) 88%,
+    rgb(0 0 0 / 0.52) 93%,
+    rgb(0 0 0 / 0.16) 97%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 0.16) 3%,
+    rgb(0 0 0 / 0.52) 7%,
+    rgb(0 0 0 / 0.88) 11%,
+    #000 15%,
+    #000 84%,
+    rgb(0 0 0 / 0.88) 88%,
+    rgb(0 0 0 / 0.52) 93%,
+    rgb(0 0 0 / 0.16) 97%,
+    transparent 100%
+  );
+}
+
+.about-poster__img,
+.about-poster__canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.about-poster__img {
+  opacity: 1;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.about-poster__frame.is-animated .about-poster__img {
+  opacity: 0;
+}
+
+.about-poster__canvas {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.about-poster__frame.is-animated .about-poster__canvas {
+  opacity: 1;
+}
+
+/* Matching fallback grain over the static poster before the canvas takes over */
+.about-poster__grain {
+  position: absolute;
+  inset: -72px;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.5' intercept='-0.75'/%3E%3CfeFuncG type='linear' slope='2.5' intercept='-0.75'/%3E%3CfeFuncB type='linear' slope='2.5' intercept='-0.75'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: grain-shift 5.5s steps(6) infinite;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.about-poster__frame.is-animated .about-poster__grain {
+  opacity: 0;
+}
+
+.about-poster__hitbox {
+  position: absolute;
+  inset: 15% 10% 10% 4%;
+  cursor: pointer;
+}
+
+.ab-cliff-callout {
+  position: absolute;
+  right: 65%;
+  top: 47%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.65s var(--ease-out) 0.45s, transform 0.75s var(--ease-expo) 0.45s;
+}
+
+.ab-cliff-callout.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.ab-cliff-note {
+  font-family: var(--font-body);
+  font-size: clamp(0.84rem, 0.96vw, 0.94rem);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.ab-cliff-arrow {
+  width: clamp(46px, 4.4vw, 62px);
+  height: auto;
+  flex: none;
+  margin-bottom: 0.35rem;
+  overflow: visible;
+}
+
+.ab-cliff-arrow__shaft,
+.ab-cliff-arrow__head {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+}
+
+.ab-cliff-callout.is-in .ab-cliff-arrow__shaft {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.75s var(--ease-expo) 0.65s;
+}
+
+.ab-cliff-callout.is-in .ab-cliff-arrow__head {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.32s var(--ease-out) 1.25s;
+}
+
+/* ---------- 02: What I Build ------------------------------ */
+.ab-craft {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(3rem, 8svh, 5.5rem) var(--grid-gap);
+  align-items: start;
+  padding: clamp(6rem, 16svh, 11rem) var(--gutter);
+}
+
+.ab-craft__head {
+  grid-column: 1 / 13;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ab-craft__title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: var(--track-tight);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+/* Technology wall, grouped by layer: label on the left, logo tiles on the right.
+   Every group uses the same 9-column tile grid, so tiles line up between groups.
+   Ink logos on Linen; on hover the tile turns ink and the logo takes its brand colour. */
+.ab-stack {
+  grid-column: 1 / 13;
+  display: grid;
+  gap: clamp(2.5rem, 5svh, 3.75rem);
+}
+
+.ab-stack__group {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 1.25rem var(--grid-gap);
+  align-items: start;
+}
+
+.ab-stack__label {
+  display: grid;
+  gap: 0.3rem;
+  padding-top: 0.6rem;
+}
+
+.ab-stack__name {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ab-stack__note {
+  font-size: var(--fs-sm);
+  color: var(--ink-subtle);
+}
+
+.ab-tech {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 1rem);
+}
+
+.ab-tech__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 1.2vw, 1.1rem);
+  aspect-ratio: 6 / 5;
+  padding: 0.75rem 0.5rem;
+  border-radius: var(--radius);
+  text-align: center;
+  transition: background-color 0.3s var(--ease-out);
+}
+
+.ab-tech__icon {
+  width: clamp(32px, 3.1vw, 60px);
+  height: auto;
+  fill: var(--ink);
+  transition: fill 0.3s var(--ease-out);
+}
+
+.ab-tech__name {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-muted);
+  transition: color 0.3s var(--ease-out);
+}
+
+.ab-tech__item:hover {
+  background: var(--ink);
+}
+
+.ab-tech__item:hover .ab-tech__icon {
+  fill: var(--brand, var(--cream));
+}
+
+.ab-tech__item:hover .ab-tech__name {
+  color: var(--cream);
+}
+
+/* ---------- Responsive ------------------------------------ */
+@media (max-width: 960px) {
+  .ab-hero__copy { grid-column: 1 / 13; padding-top: 0; }
+  .ab-hero__cliff {
+    grid-column: 1 / 13;
+    justify-self: end;
+    margin-right: calc(var(--gutter) * -1);
+    width: min(calc(100% + var(--gutter)), 420px);
+  }
+
+  .ab-cliff-callout {
+    right: auto;
+    left: 2%;
+    top: 29%;
+  }
+
+  .ab-cliff-note {
+    text-align: left;
+    font-size: 0.82rem;
+  }
+
+  .ab-cliff-arrow {
+    width: 44px;
+    transform: rotate(28deg);
+  }
+
+  .ab-stack__group { grid-template-columns: 1fr; }
+  .ab-tech { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .ab-hero {
+    padding-top: calc(var(--gutter) * 2 + 6rem);
+  }
+  .ab-tech {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-poster__grain {
+    animation: none;
+  }
+  .about-poster__img,
+  .about-poster__canvas,
+  .ab-cliff-callout,
+  .ab-cliff-arrow__shaft,
+  .ab-cliff-arrow__head {
+    transition: none;
+  }
+  .ab-cliff-callout {
+    opacity: 1;
+    transform: none;
+  }
+  .ab-cliff-arrow__shaft,
+  .ab-cliff-arrow__head {
+    stroke-dashoffset: 0;
+  }
+}

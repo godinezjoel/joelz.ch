@@ -1,0 +1,69 @@
+/* ==========================================================
+   TextLink: every text link uses the hand-drawn ink underline
+   (SketchUnderline). Colour comes from the surroundings
+   (currentColor), so it works on Linen and on ink.
+   ========================================================== */
+
+.tlink {
+  position: relative;
+  color: inherit;
+  transition: color 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.tlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Small uppercase UI link */
+.tlink--caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  --u-left: -3%;
+  --u-width: 106%;
+  --u-bottom: 0.2rem;
+  --u-height: 0.42em;
+  --u-stroke: 1.75;
+}
+
+/* Inside a sentence: always underlined, dims a little on hover */
+.tlink--inline {
+  display: inline-block;
+  font-weight: 500;
+  --u-bottom: -0.12em;
+  --u-height: 0.3em;
+  --u-stroke: 1.5;
+}
+
+.tlink--inline:hover,
+.tlink--inline:focus-visible {
+  opacity: 0.6;
+}
+
+/* Big standalone text (email addresses) */
+.tlink--large {
+  display: inline-block;
+  --u-bottom: -0.22em;
+  --u-height: 0.3em;
+  --u-stroke: 2;
+}
+
+/* Quieter until hovered (secondary links next to a main one) */
+.tlink--muted {
+  opacity: 0.7;
+}
+
+.tlink--muted:hover,
+.tlink--muted:focus-visible {
+  opacity: 1;
+}

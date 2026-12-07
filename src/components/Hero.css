@@ -1,0 +1,170 @@
+/* ==========================================================
+   Hero: sculptural uppercase title with ink-bleed morph
+   ========================================================== */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: calc(var(--gutter) * 2 + 3rem) var(--gutter) var(--gutter);
+  color: var(--text);
+  overflow-x: clip;
+  isolation: isolate; /* keeps the grain trail canvas behind the content */
+}
+
+/* Top line: "portfolio © 2026" under the logo, what I do under Contact */
+.hero__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  /* inset from the page edges so it doesn't line up with the logo / location */
+  padding-inline: clamp(1.25rem, 6vw, 7rem);
+  /* right side: ends a small gap before "Work" in the nav, about the same
+     gap as between the JOELZ logo and "Developer Portfolio"
+     (--work-inset is measured by Hero.jsx) */
+  --top-gap: 1.5rem;
+  padding-right: calc(var(--work-inset, clamp(1.25rem, 6vw, 7rem)) + var(--top-gap));
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s var(--ease-out) 0.4s, transform 0.9s var(--ease-out) 0.4s;
+}
+
+.hero.is-ready .hero__top {
+  opacity: 1;
+  transform: none;
+}
+
+.hero__doing {
+  margin-left: auto;
+  text-align: right;
+  opacity: 0.55;
+}
+
+/* Title lockup --------------------------------------------- */
+.hero__title {
+  align-self: center;
+  justify-self: center;
+  margin-bottom: 4vh; /* sit slightly above centre, like a poster */
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(2.8rem, 12.8vw, 13.8rem);
+  line-height: 0.84;
+  letter-spacing: var(--track-tight);
+  text-transform: uppercase;
+  text-align: center;
+  user-select: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Extra breathing room around the filter target so ink halos never clip */
+.hero__stage {
+  display: grid;
+  place-items: center;
+  padding: 0.28em 0.36em;
+  margin: -0.28em -0.36em;
+}
+
+/* Every title state occupies the exact same centred footprint */
+.hero__layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Slight negative pull on line 2 so ascenders/descenders kiss during bleed */
+.hero__line--1 {
+  margin-top: -0.02em;
+}
+
+.hero__char {
+  display: inline-block;
+}
+
+.hero__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Bottom meta ---------------------------------------------- */
+.hero__meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s var(--ease-out) 0.4s, transform 0.9s var(--ease-out) 0.4s;
+}
+
+.hero.is-ready .hero__meta {
+  opacity: 1;
+  transform: none;
+}
+
+.hero__time {
+  display: grid;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__time-label {
+  opacity: 0.55;
+}
+
+.local-time {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.35em;
+}
+
+.local-time__digits {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.local-time__sep {
+  display: inline-block;
+  padding: 0 0.04em;
+  opacity: 0.55;
+}
+
+.local-time__zone {
+  opacity: 0.55;
+}
+
+/* Phones: the header nav drops to a second row, so clear it */
+@media (max-width: 640px) {
+  /* the nav sits on its own row here, so keep the plain inset */
+  .hero__top { margin-top: 3rem; padding-right: clamp(1.25rem, 6vw, 7rem); }
+}
+
+@media (max-width: 560px) {
+  .hero__title {
+    font-size: clamp(2.4rem, 13.6vw, 4.1rem);
+    line-height: 0.86;
+  }
+}

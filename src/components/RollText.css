@@ -1,0 +1,67 @@
+.roll-text {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.roll-text__visual {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.roll-text__slot {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+  line-height: 1.15;
+}
+
+.roll-text__top,
+.roll-text__bot {
+  display: block;
+  transition: transform 0.44s var(--ease-expo);
+  transition-delay: calc(var(--ri, 0) * 16ms);
+}
+
+.roll-text__bot {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+}
+
+/* Triggered cleanly when any enclosing interactive element is hovered or keyboard-focused */
+a:hover .roll-text__top,
+a:focus-visible .roll-text__top,
+button:hover .roll-text__top,
+button:focus-visible .roll-text__top,
+.roll-text:hover .roll-text__top {
+  transform: translateY(-100%);
+}
+
+a:hover .roll-text__bot,
+a:focus-visible .roll-text__bot,
+button:hover .roll-text__bot,
+button:focus-visible .roll-text__bot,
+.roll-text:hover .roll-text__bot {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-text__top,
+  .roll-text__bot {
+    transition: none;
+  }
+  a:hover .roll-text__top,
+  a:focus-visible .roll-text__top,
+  button:hover .roll-text__top,
+  button:focus-visible .roll-text__top,
+  .roll-text:hover .roll-text__top,
+  a:hover .roll-text__bot,
+  a:focus-visible .roll-text__bot,
+  button:hover .roll-text__bot,
+  button:focus-visible .roll-text__bot,
+  .roll-text:hover .roll-text__bot {
+    transform: none;
+  }
+}

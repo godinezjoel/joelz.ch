@@ -1,0 +1,28 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 900; /* below the header logo, above the page */
+  overflow: hidden;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.intro__circle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cream);
+  will-change: transform;
+}
+
+/* subtle monochrome soft sheen in the middle of the circle */
+.intro__glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 255 255 / 0.55) 0%,
+    rgb(241 235 224 / 0.25) 28%,
+    rgb(241 235 224 / 0) 60%
+  );
+}

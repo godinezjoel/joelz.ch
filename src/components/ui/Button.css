@@ -1,0 +1,81 @@
+/* ==========================================================
+   Button: the one ink button (Contact, Send, Take me home, ...)
+   ========================================================== */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.5s var(--ease-out), opacity 0.3s;
+}
+
+.btn--md {
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.55rem 1.15rem;
+  font-size: var(--fs-xs);
+}
+
+.btn--lg {
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.8rem 1.5rem;
+  font-size: var(--fs-sm);
+}
+
+/* Circular fill that grows from where the cursor entered (see setFillOrigin) */
+.btn::before {
+  content: '';
+  position: absolute;
+  left: var(--bx, 50%);
+  top: var(--by, 100%);
+  width: var(--br, 260%);
+  height: var(--br, 260%);
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--accent-hover);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.6s var(--ease-out);
+}
+
+.btn:hover::before,
+.btn:focus-visible::before,
+.btn[aria-expanded='true']::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Trailing arrow icons nudge forward on hover */
+.btn svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.btn:hover svg,
+.btn:focus-visible svg {
+  transform: translateX(4px);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

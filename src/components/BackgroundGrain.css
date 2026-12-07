@@ -1,0 +1,45 @@
+/* ==========================================================
+   Interactive background paper grain
+   ========================================================== */
+
+.bg-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-grain__layer {
+  position: absolute;
+  inset: -72px;
+  mix-blend-mode: multiply;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+/* Ambient fine paper grain across the cream background (z-index: 0, behind ink text).
+   Fades in stronger in sync with the hero hover/ink-bleed animation via --hero-bleed (0..1). */
+.bg-grain__base {
+  --px: 0px;
+  --py: 0px;
+  opacity: calc(0.12 + var(--hero-bleed, 0) * 0.22);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.5' intercept='-0.75'/%3E%3CfeFuncG type='linear' slope='2.5' intercept='-0.75'/%3E%3CfeFuncB type='linear' slope='2.5' intercept='-0.75'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: grain-shift 5.5s steps(6) infinite;
+}
+
+@keyframes grain-shift {
+  0%   { transform: translate3d(calc(var(--px, 0px) + 0px),   calc(var(--py, 0px) + 0px),   0); }
+  20%  { transform: translate3d(calc(var(--px, 0px) - 18px),  calc(var(--py, 0px) + 12px),  0); }
+  40%  { transform: translate3d(calc(var(--px, 0px) + 14px),  calc(var(--py, 0px) - 16px),  0); }
+  60%  { transform: translate3d(calc(var(--px, 0px) - 12px),  calc(var(--py, 0px) - 20px),  0); }
+  80%  { transform: translate3d(calc(var(--px, 0px) + 20px),  calc(var(--py, 0px) + 14px),  0); }
+  100% { transform: translate3d(calc(var(--px, 0px) + 0px),   calc(var(--py, 0px) + 0px),   0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-grain__base {
+    animation: none;
+  }
+}

@@ -1,0 +1,164 @@
+/* ==========================================================
+   Footer: black closing block with a cropped giant wordmark
+   ========================================================== */
+
+.site-footer {
+  --footer-bg: var(--ink);
+  --footer-fg: var(--cream);
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 100svh;
+  /* top padding clears the fixed header, same as the hero */
+  padding: calc(var(--gutter) * 2 + 3rem) var(--gutter) 0;
+  background: var(--footer-bg);
+  color: var(--footer-fg);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+/* Animated paper grain matching BackgroundGrain */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background-repeat: repeat;
+  inset: -72px;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='fn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.5' intercept='-0.75'/%3E%3CfeFuncG type='linear' slope='2.5' intercept='-0.75'/%3E%3CfeFuncB type='linear' slope='2.5' intercept='-0.75'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fn)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: grain-shift 5.5s steps(6) infinite;
+  will-change: transform;
+}
+
+/* Top row: socials ---------------------------------------- */
+.site-footer__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-footer__socials {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  row-gap: 0.25rem;
+}
+
+.site-footer__link {
+  color: var(--cream-muted);
+}
+
+.site-footer__link:hover,
+.site-footer__link:focus-visible {
+  color: var(--cream);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--cream);
+}
+
+/* Bottom row: email + tagline ----------------------------- */
+.site-footer__bottom {
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+
+.site-footer__mail-wrap {
+  position: relative;
+}
+
+.site-footer__mail {
+  position: relative;
+  display: inline-block;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-user-drag: none;
+  cursor: copy;
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* Monochrome paper toast styling (portaled to document.body) */
+.toast-linen .swipe-toast__card {
+  border: 1px solid rgb(12 12 11 / 0.22);
+  box-shadow: 0 16px 36px -14px rgb(12 12 11 / 0.45);
+}
+
+.site-footer__tagline {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+
+/* Giant cropped wordmark ---------------------------------- */
+.site-footer__word {
+  grid-row: 4;
+  margin: 0 calc(var(--gutter) * -1);
+  font-family: var(--font-statement);
+  font-weight: 400;
+  font-size: calc(100cqw / 2.414);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  height: 0.51em;
+  clip-path: inset(-50% -5% 0 -5%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.site-footer__word-inner {
+  display: flex;
+  margin: -0.088em 0 0 calc(var(--gutter) + 0.025em);
+  white-space: nowrap;
+}
+
+.site-footer__char {
+  display: inline-block;
+  transform: translateY(0.7em);
+  transition: transform 0.95s var(--ease-expo);
+  transition-delay: calc(var(--i) * 0.06s);
+}
+
+.site-footer.is-in .site-footer__char {
+  transform: translateY(0);
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    min-height: auto;
+    row-gap: 4rem;
+  }
+  .site-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .site-footer__tagline {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer::before {
+    animation: none;
+  }
+  .site-footer__char {
+    transform: none;
+    transition: none;
+  }
+}

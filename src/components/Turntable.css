@@ -1,0 +1,136 @@
+/* ==========================================================
+   Turntable (About, scene 01)
+   ========================================================== */
+
+.tt {
+  --tt-w: clamp(150px, 27svh, 250px);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.tt__deck {
+  flex: none;
+  width: var(--tt-w);
+  display: block;
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tt__deck svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.tt__plinth {
+  fill: #e7dfcf;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.tt__platter {
+  fill: #d9d0bd;
+  stroke: rgb(12 12 11 / 0.55);
+  stroke-width: 0.8;
+}
+
+.tt__vinyl { fill: var(--ink); }
+.tt__groove { fill: none; stroke: rgb(241 235 224 / 0.1); stroke-width: 0.6; }
+.tt__sheen { fill: rgb(241 235 224 / 0.07); }
+.tt__label { fill: var(--cream); }
+
+.tt__label-text {
+  font-family: var(--font-body);
+  font-size: 5.4px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  fill: var(--ink);
+}
+
+.tt__spindle { fill: var(--ink); }
+
+.tt__knob { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.tt__knob-text {
+  font-family: var(--font-body);
+  font-size: 7px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+/* Tonearm: drawn in its "playing" pose, parked off the record by default */
+.tt__arm {
+  transform-box: view-box;
+  transform-origin: 262px 38px;
+  transform: rotate(-24deg);
+  transition: transform 1.2s var(--ease-out);
+}
+
+.tt.is-playing .tt__arm {
+  transform: rotate(0deg);
+  transition-duration: 1.5s;
+}
+
+.tt__rod { stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; }
+.tt__head { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.tt__counter { fill: var(--ink); }
+.tt__pivot { fill: #e7dfcf; stroke: var(--ink); stroke-width: 1.5; }
+.tt__pivot-dot { fill: var(--ink); }
+
+.tt__deck:focus-visible { outline-offset: 5px; }
+
+/* Text beside the deck */
+.tt__info { min-width: 0; }
+
+.tt__status {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(12 12 11 / 0.5);
+}
+
+.tt__title {
+  margin-top: 0.35rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tt__artist {
+  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+  color: rgb(12 12 11 / 0.62);
+}
+
+.tt__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.7rem;
+}
+
+.tt__step {
+  position: relative;
+  min-height: 36px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  --u-bottom: 0.16rem;
+  --u-height: 0.44em;
+  --u-stroke: 1.5;
+  --u-duration: 0.45s;
+}
+
+.tt__count {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: rgb(12 12 11 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt__arm { transition: none; }
+}
